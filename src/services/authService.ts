@@ -1,6 +1,20 @@
 import { User, AuthResponse } from '../types/auth';
 
 const API_URL = '/api/auth';
+
+/** The server's error message, or a plain one when the reply is not JSON (a crashed or sleeping server). */
+async function readError(response: Response): Promise<{ error: string }> {
+  try {
+    const body = await response.json();
+    return { error: body?.error || body?.detail || '' };
+  } catch {
+    return {
+      error: response.status >= 500
+        ? 'The server is not responding right now. Please try again in a minute.'
+        : `Request failed (${response.status}).`,
+    };
+  }
+}
 const APP_STORAGE_KEY = 'agri_app_data';
 
 export const authService = {
@@ -12,7 +26,7 @@ export const authService = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const error = await readError(response);
       throw new Error(error.error || 'Login failed');
     }
 
@@ -29,7 +43,7 @@ export const authService = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const error = await readError(response);
       throw new Error(error.error || 'Registration failed');
     }
 
@@ -52,7 +66,7 @@ export const authService = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const error = await readError(response);
       throw new Error(error.error || 'Failed to change password');
     }
 
@@ -67,7 +81,7 @@ export const authService = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const error = await readError(response);
       throw new Error(error.error || 'Failed to request password reset');
     }
 
@@ -82,7 +96,7 @@ export const authService = {
     });
 
     if (!response.ok) {
-      const error = await response.json();
+      const error = await readError(response);
       throw new Error(error.error || 'Failed to reset password');
     }
 
