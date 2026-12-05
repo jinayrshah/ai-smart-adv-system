@@ -49,11 +49,11 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = 'f
     : 'text-ink hover:bg-tint border-line bg-white';
 
   return (
-    <div className="relative" ref={dropdownRef}>
+    <div className="relative rounded-full" ref={dropdownRef} data-coach={variant === 'forest' ? 'lang' : undefined}>
       <button
         onClick={() => setIsOpen(!isOpen)}
         className={cn(
-          "flex items-center space-x-1.5 px-3 py-1.5 transition-colors rounded-full border cursor-pointer text-xs shadow-2xs",
+          "flex items-center space-x-1.5 h-11 px-3.5 transition-colors rounded-full border cursor-pointer text-sm",
           buttonStyle
         )}
         aria-label="Select Language"

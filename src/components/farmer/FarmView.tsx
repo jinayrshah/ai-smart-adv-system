@@ -50,7 +50,7 @@ export const FarmView: React.FC<{ farmView: FarmerProfileView | null; onEditFarm
   const input = 'w-full h-12 rounded-xl border border-line bg-surface px-4 text-base';
 
   return (
-    <div className="space-y-4 pb-28">
+    <div className="space-y-4 pb-28 lg:pb-8">
       <header className="pt-2 pb-2 flex items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-semibold text-ink">{farmView?.fullName || user?.name || 'Your farm'}</h1>

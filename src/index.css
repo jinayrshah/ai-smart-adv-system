@@ -117,3 +117,26 @@ input:focus, select:focus, textarea:focus {
 }
 .lang-menu-in { animation: lang-menu-in 150ms ease-out; transform-origin: top right; }
 @media (prefers-reduced-motion: reduce) { .lang-menu-in { animation: none; } }
+
+/* Switching tabs: a short fade so the new screen doesn't flash in. */
+@keyframes tab-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+.tab-in { animation: tab-in 160ms ease-out; }
+
+/* Loading placeholders that hold the card's shape, so the screen doesn't jump when data lands. */
+@keyframes skeleton-pulse { 50% { opacity: 0.55; } }
+.skeleton { background: var(--color-ash); border-radius: 0.5rem; animation: skeleton-pulse 1.4s ease-in-out infinite; }
+
+/* Bottom sheet and coach marks */
+@keyframes sheet-in { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+.sheet-in { animation: sheet-in 180ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tab-in, .sheet-in { animation: none; }
+  .skeleton { animation: none; }
+}
+
+/* The part of the screen a first-run guide step talks about. */
+.coach-target { outline: 3px solid var(--color-accent); outline-offset: 4px; border-radius: 1rem; box-shadow: 0 0 0 8px color-mix(in srgb, var(--color-brand) 25%, transparent); position: relative; z-index: 45; }

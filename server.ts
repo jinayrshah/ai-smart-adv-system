@@ -189,7 +189,7 @@ export async function createApp() {
 
   // API Routes
   app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', message: 'AI Smart Agriculture Adviser API is running' });
+    res.json({ status: 'ok', message: 'KhetMitra API is running' });
   });
 
   // --- Auth Routes ---
