@@ -1,0 +1,13 @@
+{
+  "name": "KhetMitra: your farm friend",
+  "short_name": "KhetMitra",
+  "description": "Crop stage, water, weather, mandi prices and disease checks for your own field, grounded in ICAR guidance.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f4f3ec",
+  "theme_color": "#07503f",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

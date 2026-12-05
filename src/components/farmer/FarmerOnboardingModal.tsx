@@ -1,9 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Crosshair, Loader2, MapPin, Search, X } from 'lucide-react';
+import { Check, Crosshair, Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { submitOnboarding, type OnboardingPayload, type OnboardingResult } from '../../lib/api/farmer';
 import { searchWeatherLocations, type LocationSearchResult } from '../../lib/api/weather';
 import { fetchCropSuitability, fetchSoilEstimate, type CropSuitabilityRow, type SoilEstimate, type SuitabilityVerdict } from '../../lib/api/advisory';
+import { createSampleFarm } from '../../lib/sampleFarm';
 import { INDIA_GEO, getDistrictsByState, getDistrictLatLon } from '../../data/indiaGeo';
 
 interface Props {
@@ -45,7 +46,7 @@ const label = 'block text-sm font-medium text-ink mb-1.5';
 export const FarmerOnboardingModal: React.FC<Props> = ({
   isOpen, onClose, onComplete, initialFarmerId, initialName = '', initialFarmView, initialProfile, required = false,
 }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const farm0 = initialFarmView?.farm;
   const crop0 = initialFarmView?.crop;
 
@@ -77,6 +78,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
   const [fitNote, setFitNote] = useState<string | null>(null);
 
   const [saving, setSaving] = useState(false);
+  const [step, setStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   // Fill the form from the saved farm every time it opens, so "Edit farm" edits what is stored.
@@ -99,7 +101,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
     setIrrigation(farm0?.irrigationType || '');
     const n = farm0?.npk || {};
     setNpk({ n: n.n ?? '', p: n.p ?? '', k: n.k ?? '', ph: n.ph ?? '' } as any);
-    setError(null); setLocError(null); setResults(null); setQuery('');
+    setError(null); setLocError(null); setResults(null); setQuery(''); setStep(0);
   }, [isOpen, initialFarmView, initialProfile, initialName]);
 
   // Re-rank crops whenever the field, soil, water source or season changes.
@@ -177,13 +179,41 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
     );
   };
 
-  const save = async (e: React.FormEvent) => {
+  // The first problem in steps 0..upTo, and the step it is on.
+  const problem = (upTo: number): [number, string] | null => {
+    if (!fullName.trim()) return [0, t('setup.errName', 'Enter your name.')];
+    if (!loc) return [0, t('setup.errLoc', 'Set your farm location: search your village, use GPS, or pick your district.')];
+    if (upTo < 1) return null;
+    if (!crop) return [1, t('setup.errCrop', 'Choose the crop you are growing.')];
+    if (sown && !sowingDate) return [1, t('setup.errSowing', 'Enter the sowing date, or choose “Not sown yet”.')];
+    return null;
+  };
+
+  const next = () => {
+    const p = problem(step);
+    if (p) { setStep(p[0]); return setError(p[1]); }
+    setError(null);
+    setStep(step + 1);
+  };
+
+  const useSample = async () => {
+    setError(null);
+    setSaving(true);
+    try {
+      onComplete?.(await createSampleFarm(initialFarmerId || '', (i18n.language || 'en').split('-')[0]));
+    } catch (err: any) {
+      setError(err.message || t('setup.errSave', 'Could not save your farm. Please try again.'));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const save = async (e: React.FormEvent | React.MouseEvent, skipRest = false) => {
     e.preventDefault();
     setError(null);
-    if (!fullName.trim()) return setError('Enter your name.');
-    if (!loc) return setError('Set your farm location: search your village, use GPS, or pick your district.');
-    if (!crop) return setError('Choose the crop you are growing.');
-    if (sown && !sowingDate) return setError('Enter the sowing date, or choose “Not sown yet”.');
+    if (required && step < 2 && !skipRest) return next();
+    const p = problem(2);
+    if (p) { setStep(p[0]); return setError(p[1]); }
     setSaving(true);
     try {
       const num = (v: string) => (v === '' || v == null ? undefined : Number(v));
@@ -206,21 +236,36 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
       const result = await submitOnboarding(payload);
       onComplete?.(result);
     } catch (err: any) {
-      setError(err.message || 'Could not save your farm. Please try again.');
+      setError(err.message || t('setup.errSave', 'Could not save your farm. Please try again.'));
     } finally {
       setSaving(false);
     }
   };
 
   const today = new Date().toISOString().slice(0, 10);
+  const STEPS = [t('setup.stepWhere', 'Where'), t('setup.stepCrop', 'Crop'), t('setup.stepSoil', 'Soil and water')];
 
   return (
     <div className="fixed inset-0 z-50 bg-ink/40 flex items-end sm:items-center justify-center sm:p-6" role="dialog" aria-modal="true" aria-labelledby="farm-title">
       <form onSubmit={save} className="w-full sm:max-w-2xl bg-surface sm:rounded-2xl rounded-t-2xl max-h-[95vh] flex flex-col shadow-xl">
         <header className="px-6 pt-6 pb-4 flex items-start justify-between gap-4 border-b border-line">
           <div>
-            <h2 id="farm-title" className="text-2xl font-semibold text-ink">{required ? 'Set up your farm' : 'Edit your farm'}</h2>
-            <p className="mt-1 text-ink-soft">Your advice, weather and prices are based on these details.</p>
+            <h2 id="farm-title" className="text-2xl font-semibold text-ink">{required ? t('setup.title', 'Set up your farm') : t('setup.editTitle', 'Edit your farm')}</h2>
+            <p className="mt-1 text-ink-soft">{t('setup.subtitle', 'Your advice, weather and prices are based on these details.')}</p>
+            <ol className="mt-4 flex flex-wrap items-center gap-2" aria-label={t('setup.steps', 'Steps')}>
+              {STEPS.map((name, i) => (
+                <li key={name}>
+                  <button type="button" onClick={() => (i <= step || !required ? setStep(i) : next())}
+                    aria-current={i === step ? 'step' : undefined}
+                    className={`h-9 pl-1.5 pr-3 rounded-full text-sm flex items-center gap-2 transition-colors ${i === step ? 'bg-brand text-white font-semibold' : i < step ? 'bg-tint text-brand' : 'bg-ash text-ink-soft'}`}>
+                    <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs num ${i === step ? 'bg-accent text-brand' : 'bg-surface'}`}>
+                      {i < step && required ? <Check size={14} aria-hidden /> : i + 1}
+                    </span>
+                    {name}{i === 2 && <span className="font-normal opacity-80">({t('setup.optional', 'optional')})</span>}
+                  </button>
+                </li>
+              ))}
+            </ol>
           </div>
           {!required && (
             <button type="button" onClick={onClose} aria-label="Close" className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-ink-soft hover:bg-ash">
@@ -230,8 +275,17 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
         </header>
 
         <div className="overflow-y-auto px-6 py-6 space-y-10">
-          <section className="space-y-4">
-            <h3 className="text-lg font-semibold text-ink">You</h3>
+          {required && step === 0 && (
+            <div className="rounded-xl bg-tint px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <p className="text-ink">{t('setup.sampleHint', 'Just exploring? Open a ready-made sample farm instead.')}</p>
+              <button type="button" onClick={useSample} disabled={saving}
+                className="h-11 px-4 rounded-full bg-surface text-brand font-semibold border border-brand/30 flex items-center justify-center gap-2 shrink-0 disabled:opacity-60">
+                <Sparkles size={16} aria-hidden /> {t('portal.trySample', 'Try with a sample farm')}
+              </button>
+            </div>
+          )}
+          <section className="space-y-4" hidden={step !== 0}>
+            <h3 className="text-lg font-semibold text-ink">{t('setup.you', 'You')}</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label htmlFor="f-name" className={label}>Your name</label>
@@ -244,8 +298,8 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
             </div>
           </section>
 
-          <section className="space-y-4">
-            <h3 className="text-lg font-semibold text-ink">Where is the field?</h3>
+          <section className="space-y-4" hidden={step !== 0}>
+            <h3 className="text-lg font-semibold text-ink">{t('setup.where', 'Where is the field?')}</h3>
             <div className="rounded-xl bg-ground px-4 py-3 flex items-center gap-3">
               <MapPin size={20} className={loc ? 'text-brand' : 'text-ink-muted'} aria-hidden />
               {loc ? (
@@ -318,7 +372,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
             </div>
           </section>
 
-          <section className="space-y-4">
+          <section className="space-y-4" hidden={step !== 2}>
             <h3 className="text-lg font-semibold text-ink">Soil and water <span className="text-ink-muted font-normal text-base">(optional, improves advice)</span></h3>
             <div className="grid sm:grid-cols-3 gap-4">
               <div>
@@ -368,7 +422,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
             </fieldset>
           </section>
 
-          <section className="space-y-4">
+          <section className="space-y-4" hidden={step !== 1}>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h3 className="text-lg font-semibold text-ink">Crop this season</h3>
               <div role="radiogroup" aria-label="Season" className="inline-flex rounded-full bg-ash p-1">
@@ -446,12 +500,20 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
         <footer className="px-6 py-4 border-t border-line flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-3">
           {error && <p role="alert" className="text-sm text-bad sm:mr-auto">{error}</p>}
           {!required && (
-            <button type="button" onClick={onClose} className="h-12 px-6 rounded-full text-ink font-medium hover:bg-ash">Cancel</button>
+            <button type="button" onClick={onClose} className="h-12 px-6 rounded-full text-ink font-medium hover:bg-ash">{t('common.cancel', 'Cancel')}</button>
+          )}
+          {required && step > 0 && (
+            <button type="button" onClick={() => { setError(null); setStep(step - 1); }} className="h-12 px-6 rounded-full text-ink font-medium hover:bg-ash">{t('common.back', 'Back')}</button>
+          )}
+          {required && step === 1 && (
+            <button type="button" onClick={(e) => save(e, true)} disabled={saving} className="h-12 px-6 rounded-full border border-line text-ink font-medium hover:bg-ash">
+              {t('setup.skipSave', 'Skip soil, save')}
+            </button>
           )}
           <button type="submit" disabled={saving}
             className="h-12 px-8 rounded-full bg-brand text-white font-semibold hover:bg-brand-dark disabled:opacity-60 flex items-center justify-center gap-2">
             {saving && <Loader2 size={18} className="animate-spin" />}
-            {saving ? 'Saving…' : 'Save farm'}
+            {saving ? t('setup.saving', 'Saving…') : required && step < 2 ? t('common.next', 'Next') : t('setup.save', 'Save farm')}
           </button>
         </footer>
       </form>

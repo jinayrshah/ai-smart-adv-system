@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { Camera, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { BookOpen, Camera, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
 import {
   askAdvisory, checkCropDisease, sendAdvisoryFeedback,
   type AdvisoryAskResponse, type DiseaseCheckResponse,
@@ -16,6 +16,12 @@ type Msg =
   | { kind: 'a'; res: AdvisoryAskResponse; feedback?: 1 | -1 }
   | { kind: 'dx'; res: DiseaseCheckResponse }
   | { kind: 'err'; text: string; retry: () => void };
+
+const CONFIDENCE_TONE: Record<string, string> = {
+  grounded: 'bg-tint text-good',
+  partial: 'bg-warn-bg text-warn',
+  insufficient: 'bg-bad-bg text-bad',
+};
 
 const CONFIDENCE_KEY: Record<string, string> = {
   grounded: 'chat.confGrounded',
@@ -178,14 +184,22 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
                     <div className="prose prose-sm sm:prose-base max-w-none text-ink prose-headings:text-ink prose-strong:text-ink">
                       <ReactMarkdown>{m.res.response}</ReactMarkdown>
                     </div>
-                    <p className="mt-3 text-sm text-ink-soft">{t(CONFIDENCE_KEY[m.res.confidence] || 'chat.confInsufficient')}</p>
-                    {m.res.sources.length > 0 && (
-                      <ul className="mt-2 text-sm text-ink-soft space-y-0.5">
-                        {m.res.sources.slice(0, 4).map((s, k) => (
-                          <li key={k}>{t('chat.source', 'Source')}: {s.url ? <a href={s.url} target="_blank" rel="noreferrer" className="underline">{s.title}</a> : s.title}{s.page ? `, p. ${s.page}` : ''}</li>
-                        ))}
-                      </ul>
-                    )}
+                    <div className="mt-4 flex flex-wrap items-center gap-2">
+                      <span className={`min-h-8 py-1 px-3 rounded-full text-sm font-medium inline-flex items-center ${CONFIDENCE_TONE[m.res.confidence] || CONFIDENCE_TONE.insufficient}`}>
+                        {t(CONFIDENCE_KEY[m.res.confidence] || 'chat.confInsufficient')}
+                      </span>
+                      {m.res.sources.slice(0, 4).map((s, k) => {
+                        const label = `${s.title}${s.page ? `, p. ${s.page}` : ''}`;
+                        const cls = 'h-8 max-w-full px-3 rounded-full bg-ash text-ink-soft text-sm inline-flex items-center gap-1.5 truncate';
+                        return s.url ? (
+                          <a key={k} href={s.url} target="_blank" rel="noreferrer" title={label} className={`${cls} hover:bg-tint hover:text-ink`}>
+                            <BookOpen size={14} aria-hidden className="shrink-0" /><span className="truncate max-w-[16rem]">{label}</span>
+                          </a>
+                        ) : (
+                          <span key={k} title={label} className={cls}><BookOpen size={14} aria-hidden className="shrink-0" /><span className="truncate max-w-[16rem]">{label}</span></span>
+                        );
+                      })}
+                    </div>
                     {!!m.res.computed?.assumptions?.length && (
                       <p className="mt-2 text-sm text-ink-muted">{t('chat.assumed', 'Assumed:')} {m.res.computed.assumptions.join(' ')}</p>
                     )}

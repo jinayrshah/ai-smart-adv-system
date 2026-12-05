@@ -17,7 +17,7 @@ from app.core.rate_limit import RateLimitMiddleware
 settings = get_settings()
 
 app = FastAPI(
-    title="Smart Crop Advisory System API",
+    title="KhetMitra API",
     description="Mandi market prices, weather fusion, and agricultural advisory backend.",
     version="2.0.0",
 )

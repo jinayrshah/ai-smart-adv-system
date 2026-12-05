@@ -1,12 +1,14 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
-import { CloudSun, Home, Loader2, MessageCircle, Sprout, TrendingUp, Tractor } from 'lucide-react';
+import { CloudSun, Home, Loader2, MessageCircle, TrendingUp, Tractor } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { AppProvider } from './context/AppContext';
 import { AuthPortal } from './components/auth/AuthPortal';
 import { LanguageSelector } from './components/LanguageSelector';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { BrandMark } from './components/common/BrandMark';
 import { TodayView } from './components/home/TodayView';
+import { CoachMarks } from './components/home/CoachMarks';
 import type { MarketSelection } from './components/market/MarketDataView';
 import { useUIStore, type UIActiveTab } from './stores/uiStore';
 import { cacheProfile, loadFarmerProfile, normalizeFarmerProfile, readCachedProfile } from './lib/farmerProfile';
@@ -30,7 +32,7 @@ function TabPanel({ active, children }: { active: boolean; children: React.React
   // chart selection) when you switch away.
   const [visited, setVisited] = useState(active);
   useEffect(() => { if (active) setVisited(true); }, [active]);
-  return <div hidden={!active}>{visited && <Suspense fallback={<TabLoading />}>{children}</Suspense>}</div>;
+  return <div hidden={!active} className={active ? 'tab-in' : undefined}>{visited && <Suspense fallback={<TabLoading />}>{children}</Suspense>}</div>;
 }
 
 export function AppContent() {
@@ -98,25 +100,44 @@ export function AppContent() {
   return (
     <div className="min-h-screen bg-ground text-ink">
       <header className="sticky top-0 z-40 bg-brand text-white">
-        <div className="mx-auto max-w-5xl h-16 px-4 sm:px-6 flex items-center justify-between">
-          <button onClick={() => setActiveTab('home')} className="flex items-center gap-2.5 h-11 -ml-1 pl-1 pr-2 rounded-xl">
-            <span className="w-8 h-8 rounded-lg bg-accent text-brand flex items-center justify-center"><Sprout size={18} aria-hidden /></span>
-            <span className="text-lg font-semibold">Smart Agriculture</span>
+        <div className="mx-auto max-w-6xl h-16 px-4 sm:px-6 flex items-center justify-between gap-6">
+          <button onClick={() => setActiveTab('home')} className="h-11 -ml-1 pl-1 pr-2 rounded-xl" aria-label="KhetMitra, go to Today">
+            <BrandMark />
           </button>
+          {/* On laptops and projectors the tabs sit in the header; phones keep the bottom bar. */}
+          <nav aria-label="Main" className="hidden lg:block flex-1">
+            <ul className="flex items-center justify-center gap-1">
+              {tabs.map(({ id, icon: Icon, label }) => {
+                const on = activeTab === id;
+                return (
+                  <li key={id}>
+                    <button
+                      onClick={() => setActiveTab(id)}
+                      aria-current={on ? 'page' : undefined}
+                      className={`h-11 px-4 rounded-full flex items-center gap-2 font-medium transition-colors ${on ? 'bg-accent text-brand' : 'text-white/85 hover:bg-white/10 hover:text-white'}`}
+                    >
+                      <Icon size={18} aria-hidden />
+                      {label}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
           <LanguageSelector />
         </div>
       </header>
 
       {profileState === 'error' && (
         <div role="alert" className="bg-warn-bg text-warn">
-          <div className="mx-auto max-w-5xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
-            <span>Could not load your farm. {profileError}</span>
-            <button onClick={() => loadProfile(user.id)} className="h-10 px-4 rounded-full bg-surface text-ink font-medium shrink-0">Retry</button>
+          <div className="mx-auto max-w-6xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+            <span>{t('common.farmLoadError', 'Could not load your farm.')} {profileError}</span>
+            <button onClick={() => loadProfile(user.id)} className="h-11 px-4 rounded-full bg-surface text-ink font-medium shrink-0">{t('common.retry', 'Retry')}</button>
           </div>
         </div>
       )}
 
-      <main className="mx-auto max-w-5xl px-4 sm:px-6 pt-6">
+      <main className="mx-auto max-w-5xl lg:max-w-6xl px-4 sm:px-6 pt-6 lg:pb-10">
         {profileState === 'loading' && !hasFarm ? (
           <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-brand" size={28} aria-label="Loading your farm" /></div>
         ) : (
@@ -133,8 +154,8 @@ export function AppContent() {
             </TabPanel>
             <TabPanel active={activeTab === 'priceTrends'}>
               <ErrorBoundary fallbackTitle="Could not load Prices">
-                <div className="space-y-10 pb-28">
-                  <h1 className="pt-2 text-3xl font-semibold text-ink">Prices</h1>
+                <div className="space-y-8 pb-28 lg:pb-8">
+                  <h1 className="pt-2 text-3xl font-semibold text-ink">{t('common.prices', 'Prices')}</h1>
                   <MarketDataView
                     key={`${farmView?.crop?.name}|${farmView?.farm?.state}`}
                     selection={marketSelection}
@@ -142,6 +163,7 @@ export function AppContent() {
                     initialCommodity={farmView?.crop?.name === 'Soybean' ? 'Soyabean' : farmView?.crop?.name}
                     initialState={farmView?.farm?.state ?? undefined}
                     externalCompareSlots={compareSlots}
+                    preferDistrict={farmView?.farm?.district}
                   />
                   <MandiExplore
                     onSelect={(sel) => setMarketSelection({ ...sel, nonce: Date.now() })}
@@ -153,7 +175,7 @@ export function AppContent() {
             </TabPanel>
             <TabPanel active={activeTab === 'weather'}>
               <ErrorBoundary fallbackTitle="Could not load Weather">
-                <div className="pb-28">
+                <div className="pb-28 lg:pb-8">
                   <WeatherStrip
                     lat={farmView?.farm?.lat ?? undefined}
                     lon={farmView?.farm?.lon ?? undefined}
@@ -171,6 +193,8 @@ export function AppContent() {
         )}
       </main>
 
+      <CoachMarks userId={user.id} active={activeTab === 'home' && hasFarm && !editingFarm} />
+
       {(editingFarm || (profileState === 'ready' && !hasFarm)) && (
       <Suspense fallback={null}>
       <FarmerOnboardingModal
@@ -186,7 +210,7 @@ export function AppContent() {
       </Suspense>
       )}
 
-      <nav aria-label="Main" className="fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto max-w-lg grid grid-cols-5">
           {tabs.map(({ id, icon: Icon, label }) => {
             const on = activeTab === id;
