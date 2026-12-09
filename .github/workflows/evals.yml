@@ -6,6 +6,9 @@ on:
       api:
         description: "FastAPI base URL to test"
         default: "https://smart-agri-api-ly2u.onrender.com"
+      site:
+        description: "Vercel site URL for the smoke test"
+        default: "https://ai-smart-adv-system.vercel.app"
       run_advisory:
         description: "Run the advisory gold set (uses LLM quota on the server)"
         type: boolean
@@ -16,6 +19,18 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
+      - name: Live smoke test
+        continue-on-error: true
+        run: |
+          {
+            echo "# Live smoke test"; echo
+            for u in "${{ inputs.api }}/health" "${{ inputs.api }}/health/ready" "${{ inputs.site }}/api/health" "${{ inputs.site }}/api/health/auth"; do
+              code=$(curl -s -m 90 -o body.txt -w "%{http_code}" "$u"); echo "- \`$u\` → $code: \`$(head -c 400 body.txt)\`"
+            done
+            id="smoke$(date +%s)@example.com"
+            code=$(curl -s -m 60 -o body.txt -w "%{http_code}" -H 'Content-Type: application/json' -d "{\"identifier\":\"$id\",\"password\":\"smoketest123\",\"type\":\"email\"}" "${{ inputs.site }}/api/auth/register")
+            echo "- register → $code: \`$(head -c 200 body.txt | sed 's/"token":"[^"]*"/"token":"…"/')\`"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
