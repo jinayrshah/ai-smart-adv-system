@@ -7,7 +7,7 @@ import fs from 'fs';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
-import rateLimit from 'express-rate-limit';
+import rateLimit, { MemoryStore, type Store, type Options, type ClientRateLimitInfo } from 'express-rate-limit';
 
 const getRuntimeDataFile = (fileName: string, defaultValue: unknown) => {
   if (!process.env.VERCEL) {
@@ -162,11 +162,78 @@ export async function createApp() {
     fs.writeFileSync(usersFile, JSON.stringify(users, null, 2));
   };
 
-  // In-memory OTP store (identifier -> { hashedOtp, expiresAt, attempts })
-  const otpStore = new Map<string, { hashedOtp: string; expiresAt: number; attempts: number }>();
+  // Reset codes and sign-in rate limits are kept in Supabase (auth_otps, rate_limit_hits;
+  // supabase/migrations/20261210000000_auth_otp_rate_limit.sql) so they hold across Vercel's
+  // short-lived instances. Until that migration runs, or if Supabase hiccups, they fall back
+  // to this instance's memory rather than blocking sign-in.
+  type Otp = { hashedOtp: string; expiresAt: number; attempts: number };
+  const otpMem = new Map<string, Otp>();
+  let sbAuthTablesOff = false;
+  const sbTry = async <T>(what: string, run: () => Promise<T>): Promise<T | undefined> => {
+    if (!(SB_URL && SB_KEY) || sbAuthTablesOff) return undefined;
+    try {
+      return await run();
+    } catch (err: any) {
+      if (/PGRST20[25]|42P01|42883|does not exist|Could not find/i.test(String(err?.message))) {
+        sbAuthTablesOff = true;
+        console.warn('[AUTH] auth_otps / rate_limit_hits missing: run supabase/migrations/20261210000000_auth_otp_rate_limit.sql. Using memory for now.');
+      } else {
+        console.error(`[AUTH] ${what} via Supabase failed, using memory:`, err?.message);
+      }
+      return undefined;
+    }
+  };
+  const sbJson = async (url: string, init: RequestInit = {}) => {
+    const r = await fetch(url, { ...init, headers: { ...sbHeaders, ...(init.headers || {}) } });
+    const text = await r.text();
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${text.slice(0, 200)}`);
+    return text ? JSON.parse(text) : null;
+  };
+  const otpUrl = (id: string) => `${SB_URL}/rest/v1/auth_otps?identifier=eq.${encodeURIComponent(id)}`;
+  const otpStore = {
+    async get(id: string): Promise<Otp | undefined> {
+      const rows = await sbTry('read reset code', () => sbJson(`${otpUrl(id)}&select=hashed_otp,expires_at,attempts`));
+      if (rows === undefined) return otpMem.get(id);
+      const r = rows[0];
+      return r ? { hashedOtp: r.hashed_otp, expiresAt: Date.parse(r.expires_at), attempts: r.attempts } : undefined;
+    },
+    async set(id: string, o: Otp): Promise<void> {
+      const ok = await sbTry('save reset code', () => sbJson(`${SB_URL}/rest/v1/auth_otps`, {
+        method: 'POST', headers: { Prefer: 'resolution=merge-duplicates' },
+        body: JSON.stringify({ identifier: id, hashed_otp: o.hashedOtp, expires_at: new Date(o.expiresAt).toISOString(), attempts: o.attempts }),
+      }));
+      if (ok === undefined) otpMem.set(id, o);
+    },
+    async delete(id: string): Promise<void> {
+      otpMem.delete(id);
+      await sbTry('delete reset code', () => sbJson(otpUrl(id), { method: 'DELETE' }));
+    },
+  };
+
+  class SupabaseRateStore implements Store {
+    windowMs = 60_000;
+    prefix: string;
+    private mem = new MemoryStore();
+    constructor(prefix: string) { this.prefix = prefix; }
+    init(options: Options) { this.windowMs = options.windowMs; this.mem.init(options); }
+    async increment(key: string): Promise<ClientRateLimitInfo> {
+      const rows = await sbTry('rate limit', () => sbJson(`${SB_URL}/rest/v1/rpc/rate_limit_hit`, {
+        method: 'POST', body: JSON.stringify({ p_key: `${this.prefix}:${key}`, p_window_ms: this.windowMs }),
+      }));
+      const row = Array.isArray(rows) ? rows[0] : undefined;
+      if (!row) return this.mem.increment(key);
+      return { totalHits: row.hits, resetTime: new Date(row.reset_at) };
+    }
+    async decrement(key: string) { await this.mem.decrement(key); }
+    async resetKey(key: string) {
+      await this.mem.resetKey(key);
+      await sbTry('rate limit reset', () => sbJson(`${SB_URL}/rest/v1/rate_limit_hits?key=eq.${encodeURIComponent(`${this.prefix}:${key}`)}`, { method: 'DELETE' }));
+    }
+  }
 
   // Rate limiting for login and register
   const authLimiter = rateLimit({
+    store: new SupabaseRateStore('auth'),
     windowMs: 15 * 60 * 1000, // 15 minutes
     max: 10, // Limit each IP to 10 requests per windowMs
     message: { status: 'error', error: 'Too many requests, please try again later.' },
@@ -207,6 +274,10 @@ export async function createApp() {
   // is the key accepted and does the app_users table exist?
   app.get('/api/health/auth', async (req, res) => {
     if (!(SB_URL && SB_KEY)) return res.status(503).json({ status: 'error', reason: 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set on Vercel' });
+    // A key copied from a masked field ("eyJ••••") holds bullets that can't go in a header.
+    for (const [name, v] of [['SUPABASE_URL', SB_URL], ['SUPABASE_SERVICE_ROLE_KEY', SB_KEY]] as const) {
+      if (/[^\x20-\x7e]/.test(v)) return res.status(503).json({ status: 'error', reason: `${name} on Vercel contains hidden or masked characters (like •). Copy the real value again from Supabase → Project Settings → API and paste it.` });
+    }
     let host = '';
     try { host = new URL(SB_URL).host; } catch { return res.status(503).json({ status: 'error', reason: 'SUPABASE_URL is not a valid URL' }); }
     try {
@@ -351,7 +422,7 @@ export async function createApp() {
       const otp = crypto.randomInt(100000, 1000000).toString(); // CSPRNG, not Math.random
       const hashedOtp = await bcrypt.hash(otp, 10);
 
-      otpStore.set(identifier, { hashedOtp, expiresAt, attempts: 0 });
+      await otpStore.set(identifier, { hashedOtp, expiresAt, attempts: 0 });
 
       if (process.env.NODE_ENV !== 'production') {
         // Development only: no SMS/e-mail provider is wired up yet.
@@ -376,11 +447,11 @@ export async function createApp() {
         return res.status(400).json({ status: 'error', error: 'New password must be at least 8 characters' });
       }
 
-      const storedData = otpStore.get(identifier);
+      const storedData = await otpStore.get(identifier);
       if (!storedData) return res.status(400).json({ status: 'error', error: 'OTP not found or expired' });
 
       if (Date.now() > storedData.expiresAt) {
-        otpStore.delete(identifier);
+        await otpStore.delete(identifier);
         return res.status(400).json({ status: 'error', error: 'OTP expired' });
       }
 
@@ -388,13 +459,14 @@ export async function createApp() {
       if (!isValid) {
         storedData.attempts += 1;
         if (storedData.attempts >= 5) {
-          otpStore.delete(identifier);
+          await otpStore.delete(identifier);
           return res.status(400).json({ status: 'error', error: 'Too many attempts. Please request a new OTP.' });
         }
+        await otpStore.set(identifier, storedData);
         return res.status(400).json({ status: 'error', error: 'Invalid OTP' });
       }
 
-      otpStore.delete(identifier);
+      await otpStore.delete(identifier);
 
       const user = await findUser({ identifier });
       if (!user) return res.status(404).json({ status: 'error', error: 'User not found' });
