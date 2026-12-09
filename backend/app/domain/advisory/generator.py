@@ -7,7 +7,7 @@ inference (via the shared app.core.gemini client), safety refusal templates and 
 post-generation number-grounding audit.
 
 Language rule (README §8 / Architecture §15): the model always reasons and answers in
-English; Bhashini translates the final text. Asking Gemini to answer "in hi" and then
+English; the translation step (translation.py) translates the final text. Asking Gemini to answer "in hi" and then
 also running English->Hindi translation on that answer (what the first version did)
 double-translates and garbles the reply.
 """

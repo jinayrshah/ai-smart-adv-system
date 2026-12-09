@@ -3,13 +3,13 @@ Tests for the accuracy upgrades on this branch:
 - GDD with upper cut-off + missing-day imputation, no fabricated GDD on calendar fallback
 - FAO-56 root-zone water balance (TAW/RAW, effective rain, irrigation log, forecast rain)
 - irrigation log endpoints
-- Bhashini two-step translation flow
+- Translation keeps every number unchanged
 - generator robustness (no current weather) and unsupported-crop handling
 - soil organic-carbon flag, weather code descriptions
 """
 
 from datetime import date, timedelta
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 from uuid import uuid4
 
 from fastapi.testclient import TestClient
@@ -221,50 +221,26 @@ def test_query_length_is_capped():
     assert res.status_code == 422
 
 
-# ------------------------------------------------------------------ Bhashini
-def test_bhashini_two_step_flow(monkeypatch):
+# ------------------------------------------------------------------ translation
+def test_translation_uses_llm_and_keeps_numbers():
     from app.domain.advisory import translation
 
-    monkeypatch.setenv("BHASHINI_API_KEY", "ulca-key")
-    monkeypatch.setenv("BHASHINI_USER_ID", "user-1")
-    translation._PIPELINE_CACHE.clear()
-
-    config_resp = MagicMock(status_code=200)
-    config_resp.json.return_value = {
-        "pipelineInferenceAPIEndPoint": {
-            "callbackUrl": "https://dhruva.example/infer",
-            "inferenceApiKey": {"name": "Authorization", "value": "infer-key"},
-        },
-        "pipelineResponseConfig": [{
-            "taskType": "translation",
-            "config": [{"serviceId": "svc-en-hi", "language": {"sourceLanguage": "en", "targetLanguage": "hi"}}],
-        }],
-    }
-    infer_resp = MagicMock(status_code=200)
-    infer_resp.json.return_value = {"pipelineResponse": [{"output": [{"target": "नमस्ते"}]}]}
-
-    calls = []
-
-    def fake_post(self, url, json=None, headers=None):
-        calls.append((url, json, headers))
-        return config_resp if "getModelsPipeline" in url else infer_resp
-
-    with patch("httpx.Client.post", new=fake_post):
-        out = translation.translate_from_english("Hello", "hi")
-    assert out == "नमस्ते"
-    assert calls[0][2]["ulcaApiKey"] == "ulca-key"
-    assert calls[1][0] == "https://dhruva.example/infer"
-    assert calls[1][2]["Authorization"] == "infer-key"
-    assert calls[1][1]["pipelineTasks"][0]["config"]["serviceId"] == "svc-en-hi"
-    translation._PIPELINE_CACHE.clear()
+    with patch("app.core.gemini.generate_text", return_value=("अभी 50 मिमी सिंचाई करें।", "m")):
+        assert translation.translate_from_english("Irrigate 50 mm now.", "hi") == "अभी 50 मिमी सिंचाई करें।"
 
 
-def test_translation_without_credentials_returns_original(monkeypatch):
+def test_translation_with_changed_number_keeps_english():
     from app.domain.advisory import translation
 
-    monkeypatch.delenv("BHASHINI_API_KEY", raising=False)
-    monkeypatch.delenv("BHASHINI_USER_ID", raising=False)
-    assert translation.translate_from_english("Irrigate now.", "gu") == "Irrigate now."
+    with patch("app.core.gemini.generate_text", return_value=("अभी 60 मिमी सिंचाई करें।", "m")):
+        assert translation.translate_from_english("Irrigate 50 mm now.", "hi") == "Irrigate 50 mm now."
+
+
+def test_translation_without_model_returns_original():
+    from app.domain.advisory import translation
+
+    with patch("app.core.gemini.generate_text", return_value=("", None)):
+        assert translation.translate_from_english("Irrigate now.", "gu") == "Irrigate now."
 
 
 # ------------------------------------------------------------------ misc

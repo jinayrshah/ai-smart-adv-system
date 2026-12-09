@@ -448,8 +448,6 @@ In Claude Code, `/graphify . --update` also re-extracts changed docs. Open `grap
 | `GEMINI_API_KEY` | Development & Production | Google Gemini API key for grounded market insights and agronomic advisory. |
 | `GEMINI_API_KEYS` | Optional (Recommended) | Comma-separated list of Gemini API keys for the backend multi-key pool. Automatically rotates keys round-robin with auto-cooldown on rate limits (429). |
 | `GEMINI_MODEL` | Optional (default: `gemini-3.8-flash`) | Primary LLM model for generation; fallbacks automatically cascade through `gemini-3.5-flash`, `gemini-3.1-flash-lite`, and `gemini-flash-latest`. |
-| `BHASHINI_USER_ID` | Optional | MeitY Bhashini User ID for Indic language translations (hi, mr, gu, etc.). |
-| `BHASHINI_API_KEY` | Optional | MeitY Bhashini ULCA API key. |
 | `SUPABASE_URL` | Recommended | Supabase database instance URL. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Recommended | Supabase backend service key for migrations, RAG vectors, and farm persistence. | Also stores login accounts (`app_users`, migration `20261101000000_app_users.sql`); without Supabase, accounts go to a local `users.json` (dev only).
 | `FASTAPI_URL` | Optional (default: `http://127.0.0.1:8000`) | Backend URL used by Express proxy routes. |

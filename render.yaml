@@ -36,7 +36,3 @@ services:
         sync: false
       - key: GEMINI_API_KEY
         sync: false
-      - key: BHASHINI_USER_ID      # optional: answers in hi / mr / gu / kn / te
-        sync: false
-      - key: BHASHINI_API_KEY
-        sync: false

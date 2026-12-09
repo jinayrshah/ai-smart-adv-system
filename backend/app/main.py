@@ -93,7 +93,7 @@ def ready():
         "llm": bool(settings.groq_api_keys or settings.gemini_api_keys),
         "auth": bool((settings.SUPABASE_JWT_SECRET or settings.JWT_SECRET).strip()),
         "disease_model": get_disease_detector().available,
-        "translation": bool(settings.BHASHINI_USER_ID and settings.BHASHINI_API_KEY),
+        "translation": bool(settings.groq_api_keys or settings.gemini_api_keys),
     }
     required = ("supabase", "llm", "auth")
     ok = all(checks[k] for k in required)
