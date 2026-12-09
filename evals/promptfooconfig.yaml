@@ -1,0 +1,20 @@
+# promptfoo eval of the live advisory API.
+#   KHETMITRA_API=https://smart-agri-api-xxxx.onrender.com npx promptfoo@latest eval -c evals/promptfooconfig.yaml
+# Add `- {type: llm-rubric, value: ...}` rows to gold_set.yaml if you have a judge model key.
+description: KhetMitra advisory gold set
+prompts: ["{{query}}"]
+providers:
+  - id: https
+    config:
+      url: "{{env.KHETMITRA_API}}/api/advisory/ask"
+      method: POST
+      headers: {Content-Type: application/json}
+      body:
+        query: "{{query}}"
+        crop: "{{crop}}"
+        language: en
+        lat: 19.99
+        lon: 73.79
+        soil_type: black
+      transformResponse: json.response
+tests: file://gold_set.yaml
