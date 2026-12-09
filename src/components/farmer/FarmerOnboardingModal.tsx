@@ -22,20 +22,15 @@ interface Props {
 const CROPS = ['Wheat', 'Rice', 'Cotton', 'Soybean', 'Maize', 'Tomato'];
 const currentSeason = () => { const m = new Date().getMonth() + 1; return m >= 6 && m <= 10 ? 'kharif' : m >= 3 && m <= 5 ? 'zaid' : 'rabi'; };
 const SOIL_TYPES = ['Black (काली)', 'Alluvial (जलोढ़)', 'Red (लाल)', 'Loamy (दोमट)', 'Sandy loam (बलुई दोमट)', 'Clay loam (चिकनी दोमट)'];
-const IRRIGATION = [
-  { v: 'borewell', l: 'Borewell / tubewell' },
-  { v: 'canal', l: 'Canal' },
-  { v: 'drip', l: 'Drip' },
-  { v: 'sprinkler', l: 'Sprinkler' },
-  { v: 'rainfed', l: 'Rainfed (no irrigation)' },
-];
-const SEASONS = [{ v: 'kharif', l: 'Kharif (monsoon)' }, { v: 'rabi', l: 'Rabi (winter)' }, { v: 'zaid', l: 'Zaid (summer)' }];
+// Labels come from the farm.* locale keys (irr_*, season_*, fit_*).
+const IRRIGATION = ['borewell', 'canal', 'drip', 'sprinkler', 'rainfed'].map((v) => ({ v, l: `farm.irr_${v}` }));
+const SEASONS = ['kharif', 'rabi', 'zaid'].map((v) => ({ v, l: `farm.season_${v}` }));
 
 const VERDICT: Record<SuitabilityVerdict, { label: string; cls: string }> = {
-  suitable: { label: 'Suits this field', cls: 'text-good' },
-  marginal: { label: 'Possible, with care', cls: 'text-warn' },
-  unsuitable: { label: 'Not recommended', cls: 'text-bad' },
-  unknown: { label: 'Not enough data', cls: 'text-ink-muted' },
+  suitable: { label: 'farm.fit_suitable', cls: 'text-good' },
+  marginal: { label: 'farm.fit_marginal', cls: 'text-warn' },
+  unsuitable: { label: 'farm.fit_unsuitable', cls: 'text-bad' },
+  unknown: { label: 'farm.fit_unknown', cls: 'text-ink-muted' },
 };
 
 type Loc = { lat: number; lon: number; label: string; source: 'village' | 'gps' | 'district' };
@@ -390,7 +385,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
                 <label htmlFor="f-irr" className={label}>Irrigation</label>
                 <select id="f-irr" className={field} value={irrigation} onChange={(e) => setIrrigation(e.target.value)}>
                   <option value="">Not sure</option>
-                  {IRRIGATION.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}
+                  {IRRIGATION.map((o) => <option key={o.v} value={o.v}>{t(o.l)}</option>)}
                 </select>
               </div>
             </div>
@@ -429,7 +424,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
                 {SEASONS.map((x) => (
                   <button key={x.v} type="button" role="radio" aria-checked={season === x.v} onClick={() => setSeason(x.v)}
                     className={`h-9 px-3 rounded-full text-sm ${season === x.v ? 'bg-surface text-ink font-semibold' : 'text-ink-soft'}`}>
-                    {x.l.split(' ')[0]}
+                    {t(x.l).split(' (')[0]}
                   </button>
                 ))}
               </div>
@@ -450,7 +445,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
                     <span className="block font-semibold">{c}</span>
                     {fit && (
                       <span className={`block text-sm ${crop === c ? 'text-white/85' : offSeason ? 'text-ink-muted' : VERDICT[f!.verdict].cls}`}>
-                        {offSeason ? 'Not a usual crop this season' : VERDICT[f!.verdict].label}
+                        {offSeason ? t('setup.offSeason', 'Not a usual crop this season') : t(VERDICT[f!.verdict].label)}
                       </span>
                     )}
                   </button>
