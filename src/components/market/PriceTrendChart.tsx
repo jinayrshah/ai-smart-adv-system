@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   CartesianGrid, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -17,24 +18,25 @@ export const THIN_DATA_MIN_REPORTS = 3;
 
 const BRAND = "var(--color-brand)";
 const RANGES: { d: 7 | 30 | 90 | 180; l: string }[] = [
-  { d: 7, l: "7 days" }, { d: 30, l: "30 days" }, { d: 90, l: "3 months" }, { d: 180, l: "6 months" },
+  { d: 7, l: "mk.r7" }, { d: 30, l: "mk.r30" }, { d: 90, l: "mk.r90" }, { d: 180, l: "mk.r180" },
 ];
 const inr = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 const day = (iso: string, year = false) =>
   new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", ...(year ? { year: "numeric" } : {}) });
 
 function Tip({ active, payload }: any) {
+  const { t } = useTranslation();
   if (!active || !payload?.length) return null;
   const p: TrendPoint = payload[0].payload;
   return (
     <div className="bg-surface border border-line rounded-xl px-3 py-2 shadow-lg text-sm num">
       <p className="text-ink-soft">{day(p.date, true)}</p>
       {p.modal == null ? (
-        <p className="text-ink">No mandi report this day</p>
+        <p className="text-ink">{t("mk.noReportDay")}</p>
       ) : (
         <>
-          <p className="text-ink font-semibold">{inr(p.modal)} per quintal <span className="font-normal text-ink-soft">({inr(p.modal / 100)}/kg)</span></p>
-          {p.min != null && p.max != null && <p className="text-ink-soft">Lowest {inr(p.min)}, highest {inr(p.max)}</p>}
+          <p className="text-ink font-semibold">{t("mk.perQtl", { p: inr(p.modal) })} <span className="font-normal text-ink-soft">({inr(p.modal / 100)}/kg)</span></p>
+          {p.min != null && p.max != null && <p className="text-ink-soft">{t("mk.lowHigh", { lo: inr(p.min), hi: inr(p.max) })}</p>}
         </>
       )}
     </div>
@@ -42,6 +44,7 @@ function Tip({ active, payload }: any) {
 }
 
 export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({ points, rangeDays, onRangeChange, isLoading }) => {
+  const { t } = useTranslation();
   const [asTable, setAsTable] = useState(false);
   const reports = points.filter((p) => p.modal != null);
   const hasData = reports.length > 0;
@@ -75,22 +78,22 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({ points, rangeD
     <section className="bg-surface rounded-2xl p-5 sm:p-6 text-ink">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold">Price trend</h2>
+          <h2 className="text-lg font-semibold">{t("mk.trendTitle")}</h2>
           {change != null && !isThin && (
             <p className={`mt-1 num ${Math.abs(changePct!) < 1 ? "text-ink-soft" : change > 0 ? "text-good" : "text-bad"}`}>
-              {Math.abs(changePct!) < 1 ? "Roughly flat" : `Trend ${change > 0 ? "up" : "down"} ${inr(Math.abs(change))} (${Math.abs(changePct!).toFixed(1)}%)`}
-              <span className="text-ink-soft"> from {day(startT.date)} to {day(endT.date)}</span>
+              {Math.abs(changePct!) < 1 ? t("mk.flat") : t(change > 0 ? "mk.up" : "mk.down", { amt: inr(Math.abs(change)), pct: Math.abs(changePct!).toFixed(1) })}
+              <span className="text-ink-soft">{t("mk.fromTo", { a: day(startT.date), b: day(endT.date) })}</span>
             </p>
           )}
           {hasData && daysSinceLast > 7 && (
-            <p className="mt-1 text-sm text-warn">No reports from this mandi since {day(last.date)}.</p>
+            <p className="mt-1 text-sm text-warn">{t("mk.staleSince", { d: day(last.date) })}</p>
           )}
         </div>
-        <div role="tablist" aria-label="Time range" className="inline-flex self-start rounded-full bg-ash p-1">
+        <div role="tablist" aria-label={t("mk.timeRange")} className="inline-flex self-start rounded-full bg-ash p-1">
           {RANGES.map((r) => (
             <button key={r.d} role="tab" aria-selected={rangeDays === r.d} onClick={() => onRangeChange(r.d)}
               className={`h-9 px-3 rounded-full text-sm ${rangeDays === r.d ? "bg-surface text-ink font-semibold" : "text-ink-soft hover:text-ink"}`}>
-              {r.l}
+              {t(r.l)}
             </button>
           ))}
         </div>
@@ -98,14 +101,14 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({ points, rangeD
 
       {!hasData && !isLoading ? (
         <p className="mt-6 rounded-xl bg-ground px-4 py-6 text-ink-soft">
-          No price reports for this market in the last {rangeDays} days. Try a longer range or another market.
+          {t("mk.noReports", { n: rangeDays })}
         </p>
       ) : isThin || asTable ? (
         <div className="mt-6 overflow-x-auto">
-          {isThin && <p className="mb-3 text-ink-soft">Only {reports.length} report{reports.length === 1 ? "" : "s"} in this period, too few for a trend line.</p>}
+          {isThin && <p className="mb-3 text-ink-soft">{t("mk.thin", { n: reports.length })}</p>}
           <table className="w-full text-left num">
             <thead className="text-sm text-ink-soft">
-              <tr><th className="py-2 pr-4 font-medium">Date</th><th className="py-2 pr-4 font-medium text-right">Modal ₹/qtl</th><th className="py-2 pr-4 font-medium text-right">₹/kg</th><th className="py-2 font-medium text-right">Low – high ₹/qtl</th></tr>
+              <tr><th className="py-2 pr-4 font-medium">{t("mk.date")}</th><th className="py-2 pr-4 font-medium text-right">{t("mk.modalQtl")}</th><th className="py-2 pr-4 font-medium text-right">₹/kg</th><th className="py-2 font-medium text-right">{t("mk.range")} ₹/qtl</th></tr>
             </thead>
             <tbody>
               {reports.slice().reverse().map((p) => (
@@ -120,7 +123,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({ points, rangeD
           </table>
         </div>
       ) : (
-        <div className="mt-6 h-72" role="img" aria-label={`Modal price over the last ${rangeDays} days, latest ${last ? inr(last.modal as number) : ""} per quintal`}>
+        <div className="mt-6 h-72" role="img" aria-label={t("mk.chartLabel", { n: rangeDays })}>
           <ResponsiveContainer width="100%" height="100%">
             <ComposedChart data={data} margin={{ top: 8, right: 12, left: 4, bottom: 0 }}>
               <CartesianGrid vertical={false} stroke="var(--color-line)" strokeOpacity={0.6} />
@@ -143,11 +146,10 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({ points, rangeD
       {hasData && !isThin && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-soft">
           <p>
-            Dots: the modal price on each day the mandi reported. Line: average of the last {WINDOW} reports.
-            Dashed: {inr(avg)} average for the period.
+            {t("mk.legend", { w: WINDOW, avg: inr(avg) })}
           </p>
           <button onClick={() => setAsTable(!asTable)} className="text-brand font-medium underline underline-offset-4">
-            {asTable ? "Show chart" : "Show as table"}
+            {asTable ? t("mk.showChart") : t("mk.showTable")}
           </button>
         </div>
       )}

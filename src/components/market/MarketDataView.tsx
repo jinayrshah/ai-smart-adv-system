@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import React, { useEffect, useState } from "react";
 import { PriceContextHeader } from "./PriceContextHeader";
 import { PriceTrendChart } from "./PriceTrendChart";
@@ -45,6 +46,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
   externalCompareSlots = [],
   preferDistrict,
 }) => {
+  const { t } = useTranslation();
   // Read initial query params from URL if present
   const getInitialParam = (key: string, fallback: string) => {
     if (typeof window === "undefined") return fallback;
@@ -193,14 +195,14 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
         <div className="flex flex-wrap items-center gap-3">
           <div>
             <label className="block text-sm font-medium text-ink-soft mb-1.5">
-              Crop
+              {t("mk.crop")}
             </label>
             <select
               value={commodity}
               onChange={(e) => setCommodity(e.target.value)}
               className="h-11 bg-ground border border-line rounded-xl px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             >
-              <option value="">— Select crop —</option>
+              <option value="">{t("mk.selectCrop")}</option>
               <option value="Arecanut">Arecanut</option>
               <option value="Bajra">Bajra (Pearl Millet)</option>
               <option value="Banana">Banana</option>
@@ -225,7 +227,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
 
           <div>
             <label className="block text-sm font-medium text-ink-soft mb-1.5">
-              State
+              {t("mk.state")}
             </label>
             <select
               value={state}
@@ -235,7 +237,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
               }}
               className="h-11 bg-ground border border-line rounded-xl px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             >
-              <option value="">— Select state —</option>
+              <option value="">{t("mk.selectState")}</option>
               <option value="Andhra Pradesh">Andhra Pradesh</option>
               <option value="Assam">Assam</option>
               <option value="Bihar">Bihar</option>
@@ -270,11 +272,11 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
           {trendData && trendData.points.length > 0 && (
             <button
               onClick={downloadCsv}
-              title="Export trend series to CSV"
+              title={t("mk.exportCsv")}
               className="flex items-center gap-1.5 h-11 px-4 bg-ground hover:bg-tint text-ink border border-line rounded-full text-sm transition-colors cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-brand" />
-              <span>Export CSV</span>
+              <span>{t("mk.exportCsv")}</span>
             </button>
           )}
 
@@ -285,20 +287,20 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
         <div className="p-4 bg-bad-bg rounded-2xl text-bad">
           {error}
           {error.toLowerCase().includes('0 report') || error.toLowerCase().includes('no data') || error.toLowerCase().includes('not found') ? (
-            <p className="mt-1 text-sm">Try a different market in the same state, or switch to a nearby state where this crop is commonly traded.</p>
+            <p className="mt-1 text-sm">{t("mk.tryOther")}</p>
           ) : null}
         </div>
       )}
 
       {!trendData && loading && (
-        <div className="bg-surface rounded-2xl p-6 space-y-4" role="status" aria-label="Loading prices">
+        <div className="bg-surface rounded-2xl p-6 space-y-4" role="status" aria-label={t("mk.loading")}>
           <div className="skeleton h-8 w-1/3" /><div className="skeleton h-56 w-full" />
         </div>
       )}
 
       {!trendData && !loading && !error && (
         <p className="bg-surface rounded-2xl px-5 py-6 text-ink-soft">
-          {!commodity ? "Choose a crop to see prices." : !state ? "Choose your state." : autoPicked ? "No recent reports for this crop in this state. Choose a mandi, or try a neighbouring state." : "Choose a mandi to see its price trend, calculators and recent reports."}
+          {!commodity ? t("mk.chooseCrop") : !state ? t("mk.chooseState") : autoPicked ? t("mk.noRecent") : t("mk.chooseMandi")}
         </p>
       )}
 
@@ -359,11 +361,11 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
 
       {commodity && (
         <section className="space-y-4">
-          <div role="tablist" aria-label="More price tools" className="inline-flex flex-wrap rounded-full bg-ash p-1">
+          <div role="tablist" aria-label={t("mk.moreTools")} className="inline-flex flex-wrap rounded-full bg-ash p-1">
             {([
-              ["calc", "Should I sell?"],
-              ["reports", "Recent reports"],
-              ["compare", "Compare mandis"],
+              ["calc", t("mk.tabSell")],
+              ["reports", t("mk.tabReports")],
+              ["compare", t("mk.tabCompare")],
             ] as [MoreTab, string][]).filter(([k]) => k === "compare" || trendData).map(([k, label]) => (
               <button key={k} role="tab" aria-selected={more === k} onClick={() => setMore(k)}
                 className={`h-10 px-4 rounded-full text-sm font-semibold transition-colors ${more === k ? "bg-surface text-ink" : "text-ink-soft hover:text-ink"}`}>
