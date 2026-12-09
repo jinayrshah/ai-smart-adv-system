@@ -16,6 +16,8 @@ Scheduled data jobs (prices, weather, IMD bulletins) run in GitHub Actions and w
 2. Run each file in `supabase/migrations/` that hasn't been run yet, in name order. To see which tables exist, check **Table Editor**: for example, `app_users` comes from `20261101000000_app_users.sql`.
 3. Under **Project Settings → API**, copy the **Project URL** and the **service_role** (or `sb_secret_…`) key.
 
+Later migrations: when a new file appears in `supabase/migrations/`, paste just that file into the SQL editor and run it. `20261210000000_auth_otp_rate_limit.sql` moves password-reset codes and sign-in rate limits into the database; the app works without it but keeps them per server instance.
+
 ## 2. Backend on Render
 
 1. Sign in at render.com with GitHub, and allow it access to `ai-smart-adv-system`.
