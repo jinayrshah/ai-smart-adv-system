@@ -393,6 +393,14 @@ def generate_advisory_response(
                     )
     # When answered directly by LLM without referencing retrieved passages, sources remains empty.
 
+    # Low-confidence fallback: an answer with no backing source must say so and point the
+    # farmer to a free human expert instead of sounding as sure as a grounded one.
+    if not sources and confidence != "grounded":
+        response_text += (
+            "\n\n(This is general guidance, not from a verified source for your exact case. "
+            "For a confirmed answer, call the free Kisan Call Centre on 1800-180-1551 or visit your nearest KVK.)"
+        )
+
     return AdvisoryAskResponse(
         id=query_id,
         response=translate_from_english(response_text, ctx.preferred_language),

@@ -16,6 +16,15 @@ from app.core.rate_limit import RateLimitMiddleware
 
 settings = get_settings()
 
+# Error monitoring is optional: set SENTRY_DSN on Render to turn it on.
+if settings.SENTRY_DSN:
+    try:
+        import sentry_sdk
+
+        sentry_sdk.init(dsn=settings.SENTRY_DSN, traces_sample_rate=0.0, send_default_pii=False)
+    except Exception as exc:  # never let monitoring stop the API from starting
+        logging.getLogger(__name__).warning("Sentry not started: %s", exc)
+
 app = FastAPI(
     title="KhetMitra API",
     description="Mandi market prices, weather fusion, and agricultural advisory backend.",

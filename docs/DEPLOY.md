@@ -53,7 +53,7 @@ Then redeploy: **Deployments → … → Redeploy**. Set **Settings → Git → 
 
 ## 4. GitHub Actions secrets (data jobs)
 
-In the repo, under **Settings → Secrets and variables → Actions**, add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATA_GOV_IN_KEY` and `OPENWEATHER_API_KEY`. Then go to the **Actions** tab and run `ingest-mandi` and `ingest-weather` once by hand, so there is data before the first scheduled run.
+In the repo, under **Settings → Secrets and variables → Actions**, add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATA_GOV_IN_KEY`, `OPENWEATHER_API_KEY` and `GEMINI_API_KEY`. Then go to the **Actions** tab and run `ingest-mandi`, `ingest-weather` and `ingest-agromet` once by hand, so there is data before the first scheduled run.
 
 ## 5. Smoke test
 
@@ -63,3 +63,9 @@ In the repo, under **Settings → Secrets and variables → Actions**, add `SUPA
 4. In **Prices**, open a crop trend.
 
 If a screen says the backend is unavailable, check `FASTAPI_URL` on Vercel and `/health/ready` on Render.
+If sign-in fails, open `https://<your-vercel-app>/api/health/auth`. It says whether Supabase is set, reachable, accepts the key and has the `app_users` table.
+
+## 6. Keep it awake and watched (before a demo)
+
+- **UptimeRobot** (free): add an HTTP monitor for `https://<render-service>.onrender.com/health` every 5 minutes, and one for `https://<vercel-app>/api/health`. The Render ping also stops the free service from sleeping, so the first request in a demo isn't a 50-second cold start.
+- **Sentry** (free, optional): create a Python/FastAPI project, copy its DSN and add `SENTRY_DSN` on Render. Errors then show up in Sentry with a stack trace. Leave it empty to keep it off.
