@@ -8,6 +8,8 @@ class Settings(BaseSettings):
         env_file=str(Path(__file__).resolve().parents[3] / ".env"),
         env_file_encoding="utf-8",
         extra="ignore",
+        # Dashboard pastes often carry a trailing newline or space; that broke SUPABASE_URL once.
+        str_strip_whitespace=True,
     )
 
     # Supabase

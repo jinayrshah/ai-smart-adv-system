@@ -33,7 +33,18 @@ const getRuntimeDataFile = (fileName: string, defaultValue: unknown) => {
   return runtimeFile;
 };
 
+// Values pasted into Vercel/Render dashboards often carry a trailing newline, space or quotes,
+// which makes URLs invalid ("cannot reach Supabase") and secrets mismatch. Clean them once.
+export function cleanEnv(env: NodeJS.ProcessEnv = process.env) {
+  for (const [k, v] of Object.entries(env)) {
+    if (typeof v !== 'string') continue;
+    const t = v.trim().replace(/^(['"])(.*)\1$/s, '$2').trim();
+    if (t !== v) env[k] = t;
+  }
+}
+
 export async function createApp() {
+  cleanEnv();
   const app = express();
   app.set('trust proxy', 1);
   // A hard-coded fallback secret lets anyone who reads this repo forge login tokens.
@@ -190,6 +201,25 @@ export async function createApp() {
   // API Routes
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', message: 'KhetMitra API is running' });
+  });
+
+  // Says why sign-in fails without exposing any secret: is Supabase configured, reachable,
+  // is the key accepted and does the app_users table exist?
+  app.get('/api/health/auth', async (req, res) => {
+    if (!(SB_URL && SB_KEY)) return res.status(503).json({ status: 'error', reason: 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set on Vercel' });
+    let host = '';
+    try { host = new URL(SB_URL).host; } catch { return res.status(503).json({ status: 'error', reason: 'SUPABASE_URL is not a valid URL' }); }
+    try {
+      const r = await fetch(`${SB_URL}/rest/v1/app_users?select=identifier&limit=1`, { headers: sbHeaders });
+      const body = await r.text();
+      if (r.ok) return res.json({ status: 'ok', supabase: host });
+      const reason = r.status === 401 || r.status === 403 ? 'service key rejected (does it belong to this project?)'
+        : /PGRST205|42P01|does not exist|Could not find the table/i.test(body) ? 'table app_users missing: run the migrations'
+        : `HTTP ${r.status}`;
+      return res.status(503).json({ status: 'error', supabase: host, reason });
+    } catch (err: any) {
+      return res.status(503).json({ status: 'error', supabase: host, reason: `cannot reach Supabase (${err?.cause?.code || err?.message})` });
+    }
   });
 
   // --- Auth Routes ---
