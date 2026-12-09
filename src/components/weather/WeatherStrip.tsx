@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   fetchWeatherSummary,
   WeatherSummaryResponse,
@@ -47,11 +48,10 @@ const PROVIDER_NAMES: Record<string, string> = {
 const providerName = (p?: string | null) => (p ? PROVIDER_NAMES[p] || p.replace(/_/g, " ") : "Open-Meteo");
 
 // WMO weather codes used by Open-Meteo (open-meteo.com/en/docs) -> plain words
-const WMO_TEXT: Record<number, string> = {
-  0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Fog",
-  51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle", 61: "Light rain", 63: "Moderate rain",
-  65: "Heavy rain", 80: "Light showers", 81: "Showers", 82: "Violent showers", 95: "Thunderstorm",
-  96: "Thunderstorm with hail", 99: "Thunderstorm with hail",
+// WMO weather code -> locale key (wmo.N). 48 and 99 reuse 45 and 96.
+const WMO_KEY: Record<number, number> = {
+  0: 0, 1: 1, 2: 2, 3: 3, 45: 45, 48: 45, 51: 51, 53: 53, 55: 55, 61: 61, 63: 63,
+  65: 65, 80: 80, 81: 81, 82: 82, 95: 95, 96: 96, 99: 96,
 };
 
 export const WeatherStrip: React.FC<WeatherStripProps> = ({
@@ -60,6 +60,7 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
   lon: initialLon,
   locationName: initialName,
 }) => {
+  const { t } = useTranslation();
   // Use GPS/prop lat-lon when available, else fallback to a central India default
   const propLat = initialLat ?? 22.5;
   const propLon = initialLon ?? 78.0;
@@ -156,7 +157,7 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-brand text-accent border border-accent/30">
           <CheckCircle2 className="w-3 h-3 text-accent" />
-          High Confidence
+          {t("wx.confHigh")}
         </span>
       );
     }
@@ -164,14 +165,14 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-amber-950/70 text-amber-300 border border-amber-500/30">
           <HelpCircle className="w-3 h-3 text-amber-400" />
-          Medium Confidence
+          {t("wx.confMedium")}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-rose-950/70 text-rose-300 border border-rose-500/30">
         <AlertTriangle className="w-3 h-3 text-rose-400" />
-        Low Confidence {hasDisagreement && "(Disagreement)"}
+        {t("wx.confLow")} {hasDisagreement && `(${t("wx.disagree")})`}
       </span>
     );
   };
@@ -190,60 +191,60 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
   };
   const useMyLocation = () => {
     setLocError(null);
-    if (!navigator.geolocation) return setLocError("This device cannot share its location.");
+    if (!navigator.geolocation) return setLocError(t("wx.noGeo"));
     navigator.geolocation.getCurrentPosition(
       (p) => {
         setLat(+p.coords.latitude.toFixed(4)); setLon(+p.coords.longitude.toFixed(4));
-        setDisplayName("Your current location"); setIsExplore(true); setIsUsingGps(false);
+        setDisplayName(t("wx.currentLocation")); setIsExplore(true); setIsUsingGps(false);
       },
       (e) => setLocError(e.code === e.PERMISSION_DENIED
-        ? "Location permission is off. Search a place instead, or allow location in your browser settings."
-        : "Could not get your location right now."),
+        ? t("wx.locDenied")
+        : t("wx.locFailed")),
       { timeout: 15000 },
     );
   };
 
   if (initialLat == null || initialLon == null) {
-    return <div className="bg-surface rounded-2xl p-6 text-ink-soft">Add your farm location to see its weather.</div>;
+    return <div className="bg-surface rounded-2xl p-6 text-ink-soft">{t("wx.noLocation")}</div>;
   }
 
   return (
     <div className="w-full space-y-5 text-ink">
       <div className="pt-2 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div className="min-w-0">
-          <h1 className="text-3xl font-semibold text-ink">Weather</h1>
+          <h1 className="text-3xl font-semibold text-ink">{t("wx.title")}</h1>
           <p className="mt-1 text-ink-soft flex items-center gap-1.5 flex-wrap">
             <MapPin className="w-4 h-4 text-brand shrink-0" aria-hidden />
-            <span>{isExplore ? displayName : `Your farm · ${propName}`}</span>
+            <span>{isExplore ? displayName : t("wx.yourFarm", { name: propName })}</span>
             {isExplore && (
-              <button onClick={backToFarm} className="text-brand font-medium underline underline-offset-4">Back to my farm</button>
+              <button onClick={backToFarm} className="text-brand font-medium underline underline-offset-4">{t("wx.backToFarm")}</button>
             )}
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-2 relative">
           <form onSubmit={handleSearchSubmit} className="flex gap-2">
-            <label htmlFor="wx-search" className="sr-only">Search a village or town</label>
+            <label htmlFor="wx-search" className="sr-only">{t("wx.searchPlace")}</label>
             <input
               id="wx-search"
               type="text"
-              placeholder="Search a village or town"
+              placeholder={t("wx.searchPlace")}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="h-11 flex-1 sm:w-64 rounded-xl border border-line bg-surface px-4 text-base"
             />
-            <button type="submit" disabled={isSearching} aria-label="Search"
+            <button type="submit" disabled={isSearching} aria-label={t("wx.search")}
               className="h-11 w-11 rounded-xl bg-ash text-ink flex items-center justify-center hover:bg-tint shrink-0">
               {isSearching ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
             </button>
           </form>
           <button onClick={useMyLocation} className="h-11 px-4 rounded-xl border border-line text-ink font-medium hover:bg-ash flex items-center justify-center gap-2">
-            <Compass className="w-4 h-4" aria-hidden /> Use my location
+            <Compass className="w-4 h-4" aria-hidden /> {t("wx.useMyLocation")}
           </button>
 
           {showSearchResults && (
             <ul className="absolute top-full mt-2 left-0 right-0 z-50 bg-surface border border-line rounded-xl shadow-lg overflow-hidden divide-y divide-line">
-              {searchResults.length === 0 && <li className="px-4 py-3 text-ink-soft">No places found.</li>}
+              {searchResults.length === 0 && <li className="px-4 py-3 text-ink-soft">{t("wx.noPlaces")}</li>}
               {searchResults.map((r, idx) => (
                 <li key={idx}>
                   <button onClick={() => handleSelectSearchResult(r)} className="w-full text-left px-4 py-3 hover:bg-ground">
@@ -258,17 +259,17 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
       </div>
       {locError && <p role="alert" className="text-bad">{locError}</p>}
       {data?.degraded && (
-        <p className="rounded-xl bg-warn-bg text-warn px-4 py-3">Some weather sources are missing for this place, so readings may be less reliable.</p>
+        <p className="rounded-xl bg-warn-bg text-warn px-4 py-3">{t("wx.degraded")}</p>
       )}
 
       {loading && !data && (
-        <div className="py-16 flex justify-center text-ink-soft"><RefreshCw className="w-6 h-6 animate-spin" aria-label="Loading weather" /></div>
+        <div className="py-16 flex justify-center text-ink-soft"><RefreshCw className="w-6 h-6 animate-spin" aria-label={t("wx.loading")} /></div>
       )}
 
       {error && !data && (
         <div role="alert" className="rounded-xl bg-bad-bg text-bad px-4 py-3 flex items-center justify-between gap-4">
-          <span>Weather is unavailable right now.</span>
-          <button onClick={() => loadWeather(lat, lon)} className="h-10 px-4 rounded-full bg-surface text-ink font-medium">Try again</button>
+          <span>{t("wx.unavailable")}</span>
+          <button onClick={() => loadWeather(lat, lon)} className="h-10 px-4 rounded-full bg-surface text-ink font-medium">{t("wx.tryAgain")}</button>
         </div>
       )}
 
@@ -281,16 +282,16 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
               <div className="flex items-start justify-between">
                 <div>
                   <span className="text-sm font-bold text-ink-soft">
-                    Current Observation
+                    {t("wx.now")}
                   </span>
                   <div className="text-4xl font-bold text-brand mt-1.5 flex items-baseline gap-1">
                     {data.current?.temp_c != null ? `${data.current.temp_c}°C` : "—"}
                   </div>
-                  {data.current?.weather_code != null && WMO_TEXT[data.current.weather_code] && (
-                    <p className="text-sm text-brand font-semibold mt-0.5">{WMO_TEXT[data.current.weather_code]}</p>
+                  {data.current?.weather_code != null && WMO_KEY[data.current.weather_code] != null && (
+                    <p className="text-sm text-brand font-semibold mt-0.5">{t(`wmo.${WMO_KEY[data.current.weather_code]}`)}</p>
                   )}
                   <p className="text-sm text-ink-soft mt-1">
-                    Source: <span className="text-ink font-medium">{providerName(data.current?.source)}</span>
+                    {t("wx.source")} <span className="text-ink font-medium">{providerName(data.current?.source)}</span>
                   </p>
                 </div>
                 {data.current && renderConfidenceBadge(data.current.confidence, false)}
@@ -300,19 +301,19 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
               <div className="grid grid-cols-3 gap-2 pt-3 border-t border-line/50 text-center">
                 <div className="bg-sky/50 p-2.5 rounded-2xl border border-sky">
                   <div className="flex items-center justify-center gap-1 text-sm text-sky-ink font-medium">
-                    <Droplets className="w-3.5 h-3.5 text-sky-ink" /> Humidity
+                    <Droplets className="w-3.5 h-3.5 text-sky-ink" /> {t("wx.humidity")}
                   </div>
                   <span className="text-sm font-bold text-sky-ink">{data.current?.rh_pct ?? "—"}%</span>
                 </div>
                 <div className="bg-tint p-2.5 rounded-2xl border border-line">
                   <div className="flex items-center justify-center gap-1 text-sm text-good font-medium">
-                    <Wind className="w-3.5 h-3.5 text-good" /> Wind
+                    <Wind className="w-3.5 h-3.5 text-good" /> {t("wx.wind")}
                   </div>
                   <span className="text-sm font-bold text-good">{data.current?.wind_kmh ?? "—"} km/h</span>
                 </div>
                 <div className="bg-warn-bg p-2.5 rounded-2xl border border-warn-bg">
                   <div className="flex items-center justify-center gap-1 text-sm text-warn font-medium">
-                    <CloudRain className="w-3.5 h-3.5 text-warn" /> 1h Rain
+                    <CloudRain className="w-3.5 h-3.5 text-warn" /> {t("wx.rain1h")}
                   </div>
                   <span className="text-sm font-bold text-warn">{data.current?.precip_mm_1h ?? 0} mm</span>
                 </div>
@@ -321,10 +322,10 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
               {/* Cross check */}
               {data.current?.cross_check && Object.keys(data.current.cross_check).length > 0 && (
                 <div className="text-sm text-ink-soft bg-white p-2.5 rounded-2xl border border-line">
-                  <span className="text-brand font-semibold">Cross-check:</span>{" "}
+                  <span className="text-brand font-semibold">{t("wx.crossCheck")}</span>{" "}
                   {Object.entries(data.current.cross_check).map(([prov, details]: any) => (
                     <span key={prov}>
-                      {prov} reports {details.temp_c}°C
+                      {t("wx.reports", { p: providerName(prov), t: details.temp_c })}
                     </span>
                   ))}
                 </div>
@@ -335,8 +336,8 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
             <div className="lg:col-span-2 bg-ground border border-line rounded-2xl p-6 flex flex-col justify-between space-y-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0 flex-1">
-                  <h2 className="text-lg font-semibold text-ink">Rain and heat so far</h2>
-                  <p className="text-sm text-ink-soft">Compared with 15-year normals (ERA5-Land)</p>
+                  <h2 className="text-lg font-semibold text-ink">{t("wx.soFar")}</h2>
+                  <p className="text-sm text-ink-soft">{t("wx.soFarSub")}</p>
                 </div>
                 <div className="shrink-0">
                   {renderConfidenceBadge(data.metrics.confidence, false)}
@@ -346,19 +347,17 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
               {/* Pastel Quilt grid for the 4 core metrics */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="bg-sky border border-sky p-4 rounded-2xl flex flex-col justify-between">
-                  <span className="text-sm text-sky-ink font-bold block">7-Day Rain</span>
+                  <span className="text-sm text-sky-ink font-bold block">{t("wx.rain7")}</span>
                   <span className="text-2xl font-bold text-sky-ink mt-1 block">{data.metrics.rain_7d_mm} mm</span>
-                  <span className="text-sm text-sky-ink/80">Recent accumulation</span>
-                </div>
+                                  </div>
 
                 <div className="bg-warn-bg border border-warn-bg p-4 rounded-2xl flex flex-col justify-between">
-                  <span className="text-sm text-warn font-bold block">30-Day Rain</span>
+                  <span className="text-sm text-warn font-bold block">{t("wx.rain30")}</span>
                   <span className="text-2xl font-bold text-warn mt-1 block">{data.metrics.rain_30d_mm} mm</span>
-                  <span className="text-sm text-warn/80">Cumulative actual</span>
-                </div>
+                                  </div>
 
                 <div className="bg-tint border border-line p-4 rounded-2xl flex flex-col justify-between">
-                  <span className="text-sm text-good font-bold block">Vs. Normal (30d)</span>
+                  <span className="text-sm text-good font-bold block">{t("wx.vsNormal")}</span>
                   <div className="my-1">
                     {data.metrics.rain_30d_vs_normal_pct != null ? (
                       <span
@@ -372,23 +371,23 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                       </span>
                     ) : (
                       <span className="text-sm font-semibold text-ink-soft block leading-tight">
-                        Not enough data yet
+                        {t("wx.notEnough")}
                       </span>
                     )}
                   </div>
                   <span className="text-sm text-ink-soft">
                     {data.metrics.rain_30d_vs_normal_pct != null
-                      ? "vs. 2010–24 average"
+                      ? t("wx.vsAvg")
                       : data.metrics.days_in_30d_window != null
-                      ? `${data.metrics.days_in_30d_window} of 30 days`
-                      : "Needs 27 of 30 days"}
+                      ? t("wx.daysOf30", { n: data.metrics.days_in_30d_window })
+                      : t("wx.needs27")}
                   </span>
                 </div>
 
                 <div className="bg-ash border border-line p-4 rounded-2xl flex flex-col justify-between">
-                  <span className="text-sm text-ink-soft font-bold block">Dry Days</span>
+                  <span className="text-sm text-ink-soft font-bold block">{t("wx.dryDays")}</span>
                   <span className="text-2xl font-bold text-ink mt-1 block">{data.metrics.dry_spell_days} d</span>
-                  <span className="text-sm text-ink-soft">&lt;1mm threshold</span>
+                  <span className="text-sm text-ink-soft">{t("wx.dryDef")}</span>
                 </div>
               </div>
 
@@ -396,7 +395,7 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
               <div className="flex flex-wrap items-center gap-4 text-sm text-ink-soft pt-3 border-t border-line/50">
                 {data.metrics.tmax_7d_anomaly_c != null && (
                   <div>
-                    <span className="text-ink-muted">7d Temp Anomaly:</span>{" "}
+                    <span className="text-ink-muted">{t("wx.tempAnom")}</span>{" "}
                     <span className="font-semibold text-ink">
                       {data.metrics.tmax_7d_anomaly_c > 0 ? "+" : ""}
                       {data.metrics.tmax_7d_anomaly_c}°C
@@ -405,13 +404,13 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                 )}
                 {data.metrics.et0_7d_mm != null && (
                   <div>
-                    <span className="text-ink-muted">7d Evapotranspiration (ET₀):</span>{" "}
+                    <span className="text-ink-muted">{t("wx.et0")}</span>{" "}
                     <span className="font-semibold text-ink">{data.metrics.et0_7d_mm} mm</span>
                   </div>
                 )}
                 <div>
-                  <span className="text-ink-muted">Confidence:</span>{" "}
-                  <span className="font-bold text-brand capitalize">{data.metrics.confidence}</span>
+                  <span className="text-ink-muted">{t("wx.confidence")}</span>{" "}
+                  <span className="font-bold text-brand">{t(`wx.conf_${data.metrics.confidence}`)}</span>
                 </div>
               </div>
             </div>
@@ -421,9 +420,9 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
           <div>
             <div className="flex items-center justify-between mb-3.5">
               <h2 className="text-lg font-semibold text-ink flex items-center gap-2">
-                <Calendar className="w-4 h-4 text-brand" /> Day by day: last 7 days and next 7
+                <Calendar className="w-4 h-4 text-brand" /> {t("wx.dayByDay")}
               </h2>
-              <span className="text-sm text-ink-soft">Click a day to inspect model consensus</span>
+              <span className="text-sm text-ink-soft">{t("wx.tapDay")}</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-3 pb-2">
@@ -445,7 +444,7 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                   >
                     <div className="flex items-center justify-between w-full">
                       <span className="text-sm font-bold text-ink">
-                        {isToday ? "Today" : day.date.slice(5)}
+                        {isToday ? t("wx.today") : day.date.slice(5)}
                       </span>
                       <span
                         className={`w-2 h-2 rounded-full ${
@@ -455,7 +454,7 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                             ? "bg-amber-500"
                             : "bg-rose-500"
                         }`}
-                        title={`Confidence: ${day.confidence}`}
+                        title={`${t("wx.confidence")} ${t(`wx.conf_${day.confidence}`)}`}
                       />
                     </div>
 
@@ -473,9 +472,9 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                     </div>
 
                     <div className="text-sm text-ink-soft capitalize flex items-center justify-between w-full pt-1.5 border-t border-line/50">
-                      <span>{day.phase}</span>
+                      <span>{t(`wx.phase_${day.phase}`, { defaultValue: day.phase })}</span>
                       {hasDisagreement && (
-                        <span className="text-rose-600 font-bold" title="Provider Disagreement">
+                        <span className="text-rose-600 font-bold" title={t("wx.disagree")}>
                           !
                         </span>
                       )}
@@ -492,11 +491,11 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/20 pb-3">
                 <div className="flex items-center gap-2 min-w-0">
                   <Calendar className="w-4 h-4 text-accent shrink-0" />
-                  <span className="font-bold text-white text-base">Day Analysis: {selectedDay.date}</span>
+                  <span className="font-bold text-white text-base">{t("wx.dayTitle", { date: selectedDay.date })}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   <span className="text-sm text-ground/80">
-                    Main source: <b className="text-white">{selectedDay.primary_source === "open_meteo" ? "Open-Meteo" : selectedDay.primary_source}</b>
+                    {t("wx.mainSource")} <b className="text-white">{selectedDay.primary_source === "open_meteo" ? "Open-Meteo" : selectedDay.primary_source}</b>
                   </span>
                   {renderConfidenceBadge(selectedDay.confidence, !!selectedDay.disagreement)}
                 </div>
@@ -504,23 +503,23 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                 <div className="bg-white/10 p-3.5 rounded-2xl border border-white/15">
-                  <span className="text-ground/70 block">Temperature Range</span>
+                  <span className="text-ground/70 block">{t("wx.tempRange")}</span>
                   <span className="text-sm font-semibold text-white mt-1 block">
                     {selectedDay.tmax_c ?? "—"}°C / {selectedDay.tmin_c ?? "—"}°C
                   </span>
                 </div>
                 <div className="bg-white/10 p-3.5 rounded-2xl border border-white/15">
-                  <span className="text-ground/70 block">Rainfall & Probability</span>
+                  <span className="text-ground/70 block">{t("wx.rainChance")}</span>
                   <span className="text-sm font-semibold text-white mt-1 block">
                     {selectedDay.precip_mm ?? 0} mm {selectedDay.precip_prob_pct != null ? `(${selectedDay.precip_prob_pct}%)` : ""}
                   </span>
                 </div>
                 <div className="bg-white/10 p-3.5 rounded-2xl border border-white/15">
-                  <span className="text-ground/70 block">Mean Humidity</span>
+                  <span className="text-ground/70 block">{t("wx.meanRh")}</span>
                   <span className="text-sm font-semibold text-white mt-1 block">{selectedDay.rh_mean_pct ?? "—"}%</span>
                 </div>
                 <div className="bg-white/10 p-3.5 rounded-2xl border border-white/15">
-                  <span className="text-ground/70 block">Solar Radiation / ET₀</span>
+                  <span className="text-ground/70 block">{t("wx.sunEt0")}</span>
                   <span className="text-sm font-semibold text-white mt-1 block">
                     {selectedDay.radiation_mj_m2 ? `${selectedDay.radiation_mj_m2} MJ/m²` : "—"} /{" "}
                     {selectedDay.et0_mm ? `${selectedDay.et0_mm} mm` : "—"}
@@ -533,16 +532,16 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                 <div className="p-3.5 rounded-2xl bg-rose-900/60 border border-rose-400 text-rose-100 text-sm space-y-1">
                   <div className="font-bold flex items-center gap-1.5 text-rose-200">
                     <AlertTriangle className="w-4 h-4 text-rose-300 shrink-0" />
-                    Provider Disagreement Detected (Confidence Lowered to Low):
+                    {t("wx.disagreeTitle")}
                   </div>
                   {Object.entries(selectedDay.disagreement).map(([field, provMap]: any) => (
                     <div key={field} className="ml-5">
                       <b className="capitalize">{field.replace("_", " ")}:</b>{" "}
-                      {Object.entries(provMap).map(([p, v]: any) => `${p} reported ${v}`).join(", ")}
+                      {Object.entries(provMap).map(([p, v]: any) => t("wx.reported", { p: providerName(p), v })).join(", ")}
                     </div>
                   ))}
                   <p className="ml-5 text-sm text-rose-200">
-                    Conservative rule applied: advisory recommendations for this day avoid hard spray/irrigation triggers.
+                    {t("wx.disagreeRule")}
                   </p>
                 </div>
               )}
@@ -550,13 +549,12 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
               {/* Validators info */}
               <div className="text-sm text-ground/70 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-white/15">
                 <span>
-                  Validation:{" "}
                   {selectedDay.validators && selectedDay.validators.length > 0
-                    ? `Double-checked against ${selectedDay.validators.map(providerName).join(", ")}`
-                    : "Single-source observation"}
+                    ? t("wx.checkedWith", { list: selectedDay.validators.map(providerName).join(", ") })
+                    : t("wx.singleSource")}
                 </span>
                 {selectedDay.degraded && (
-                  <span className="text-amber-300 font-semibold">Backup source used for this day</span>
+                  <span className="text-amber-300 font-semibold">{t("wx.backupUsed")}</span>
                 )}
               </div>
             </div>
@@ -571,15 +569,15 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                 className="inline-flex items-center gap-1 text-brand hover:underline font-bold cursor-pointer"
               >
                 <Info className="w-3.5 h-3.5 text-brand" />
-                <span>Area Estimate Notice {showAreaNotice ? "▲" : "▼"}</span>
+                <span>{t("wx.areaNotice")} {showAreaNotice ? "▲" : "▼"}</span>
               </button>
               <span className="text-ink-muted text-sm">
-                Sources: Open-Meteo (primary), NASA POWER &amp; OpenWeather (validation).
+                {t("wx.sources")}
               </span>
             </div>
             {showAreaNotice && (
               <p className="text-ink-soft text-sm leading-relaxed bg-ground p-3 rounded-2xl border border-line">
-                Weather is derived from the 0.1° (~9–11 km) ERA5-Land grid cell. Gridded rainfall reflects an area average; local farm-level rainfall may vary due to monsoon convection.
+                {t("wx.areaText")}
               </p>
             )}
           </div>
@@ -613,18 +611,20 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
             const isSprayFavorable = forecastRainTotal < 3.0 && maxForecastProb < 35 && (data.current?.wind_kmh ?? 10) < 18;
             const isIrrigationNeeded = drySpellDays >= 5 || (rain30dNormalPct != null && rain30dNormalPct < -20) || (netDeficit > 15);
             const isElevatedFungal = avgForecastRh >= 72 && highestTmax >= 24 && highestTmax <= 34;
+            // Soil is workable when little rain is coming; this card used to say "good" every week.
+            const isWorkable = forecastRainTotal < 10 && maxForecastProb < 60;
 
             return (
               <div className="bg-ground border border-line rounded-2xl p-6 space-y-6 mt-4">
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-line/60 pb-4">
                   <div>
-                    <h2 className="text-lg font-semibold text-ink">What this week means for field work</h2>
-                    <p className="text-sm text-ink-soft">From the 7-day forecast, crop water demand (FAO-56) and recent rain.</p>
+                    <h2 className="text-lg font-semibold text-ink">{t("wx.weekTitle")}</h2>
+                    <p className="text-sm text-ink-soft">{t("wx.weekSub")}</p>
                   </div>
                   <div className="shrink-0">
                     <span className="text-sm font-bold bg-tint text-brand border border-line px-3 py-1.5 rounded-full">
-                      Grid: {data.location.district ? `${data.location.district}, ` : ""}{data.location.state}
+                      {t("wx.area", { place: `${data.location.district ? `${data.location.district}, ` : ""}${data.location.state}` })}
                     </span>
                   </div>
                 </div>
@@ -634,35 +634,35 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                   <div className="bg-sky/60 border border-sky p-4 rounded-2xl flex flex-col justify-between">
                     <div>
                       <span className="text-sm text-sky-ink font-bold flex items-center gap-1.5">
-                        <CloudRain className="w-4 h-4 text-sky-ink" /> Forecast Rain (7d)
+                        <CloudRain className="w-4 h-4 text-sky-ink" /> {t("wx.fcRain")}
                       </span>
                       <span className="text-2xl font-bold text-sky-ink mt-1.5 block">
                         {forecastRainTotal} mm
                       </span>
                     </div>
                     <span className="text-sm text-sky-ink/80 mt-2 block">
-                      {rainDaysCount > 0 ? `${rainDaysCount} rain day${rainDaysCount > 1 ? "s" : ""} expected (peak chance ${maxForecastProb}%)` : "No substantial rainfall expected"}
+                      {rainDaysCount > 0 ? t("wx.rainDays", { n: rainDaysCount, p: maxForecastProb }) : t("wx.noRain")}
                     </span>
                   </div>
 
                   <div className="bg-warn-bg/70 border border-warn-bg p-4 rounded-2xl flex flex-col justify-between">
                     <div>
                       <span className="text-sm text-warn font-bold flex items-center gap-1.5">
-                        <Droplets className="w-4 h-4 text-warn" /> Water Deficit / ET₀
+                        <Droplets className="w-4 h-4 text-warn" /> {t("wx.deficit")}
                       </span>
                       <span className="text-2xl font-bold text-warn mt-1.5 block">
-                        {netDeficit > 0 ? `-${netDeficit} mm` : "Hydrated"}
+                        {netDeficit > 0 ? `-${netDeficit} mm` : t("wx.enough")}
                       </span>
                     </div>
                     <span className="text-sm text-warn/80 mt-2 block">
-                      ET₀ {et07d} mm vs {rain7d} mm rain ({drySpellDays} consecutive dry days)
+                      {t("wx.deficitSub", { et: et07d, rain: rain7d, dry: drySpellDays })}
                     </span>
                   </div>
 
                   <div className="bg-tint border border-line p-4 rounded-2xl flex flex-col justify-between">
                     <div>
                       <span className="text-sm text-good font-bold flex items-center gap-1.5">
-                        <Thermometer className="w-4 h-4 text-good" /> Thermal Range (7d)
+                        <Thermometer className="w-4 h-4 text-good" /> {t("wx.tempRange7")}
                       </span>
                       <span className="text-2xl font-bold text-good mt-1.5 block">
                         {lowestTmin}°C – {highestTmax}°C
@@ -670,8 +670,8 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                     </div>
                     <span className="text-sm text-good/80 mt-2 block">
                       {data.metrics.tmax_7d_anomaly_c != null
-                        ? `7d anomaly: ${data.metrics.tmax_7d_anomaly_c > 0 ? "+" : ""}${data.metrics.tmax_7d_anomaly_c}°C vs ERA5 normal`
-                        : "Normal seasonal temperature range"}
+                        ? t("wx.anomSub", { v: `${data.metrics.tmax_7d_anomaly_c > 0 ? "+" : ""}${data.metrics.tmax_7d_anomaly_c}` })
+                        : t("wx.normalTemp")}
                     </span>
                   </div>
                 </div>
@@ -683,22 +683,22 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-ink flex items-center gap-2">
                         <Droplets className="w-4 h-4 text-brand" />
-                        Spraying &amp; Foliar Operations
+                        {t("wx.spraying")}
                       </span>
                       {isSprayFavorable ? (
                         <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-tint text-good border border-line">
-                          ✓ Favorable Window
+                          {t("wx.sprayOk")}
                         </span>
                       ) : (
                         <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                          ⚠ Wash-off Risk
+                          {t("wx.sprayRisk")}
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-ink-soft leading-relaxed">
                       {isSprayFavorable
-                        ? `Rain probability remains low (peak ${maxForecastProb}%) with light winds (<${data.current?.wind_kmh ?? 12} km/h). Safe 48–72h window for foliar nutrient sprays, plant growth regulators, or scheduled insecticides. Best applied between 6:30–9:30 AM.`
-                        : `Precipitation anticipated within upcoming forecast (${forecastRainTotal} mm, ${maxForecastProb}% probability). Postpone foliar applications or contact pesticides to prevent costly wash-off and chemical runoff.`}
+                        ? t("wx.sprayOkText", { p: maxForecastProb, w: Math.max(18, Math.round(data.current?.wind_kmh ?? 12)) })
+                        : t("wx.sprayRiskText", { mm: forecastRainTotal, p: maxForecastProb })}
                     </p>
                   </div>
 
@@ -707,22 +707,22 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-ink flex items-center gap-2">
                         <Sprout className="w-4 h-4 text-brand" />
-                        Irrigation &amp; Moisture Balance
+                        {t("wx.irrigation")}
                       </span>
                       {isIrrigationNeeded ? (
                         <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-warn-bg text-warn border border-warn-bg">
-                          ● Supplemental Irrigation Advised
+                          {t("wx.irrNeed")}
                         </span>
                       ) : (
                         <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-tint text-good border border-line">
-                          ✓ Sufficient Moisture
+                          {t("wx.irrOk")}
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-ink-soft leading-relaxed">
                       {isIrrigationNeeded
-                        ? `Crop evapotranspiration (${et07d} mm) has outpaced precipitation with ${drySpellDays} consecutive dry days. Provide light supplemental irrigation (drip or alternate furrow) for sensitive stages such as flowering or grain filling.`
-                        : `Recent moisture or low atmospheric demand keeps the root-zone sufficiently hydrated. Withhold irrigation to conserve energy, avoid root waterlogging, and preserve soil aeration.`}
+                        ? t("wx.irrNeedText", { et: et07d, dry: drySpellDays })
+                        : t("wx.irrOkText")}
                     </p>
                   </div>
 
@@ -731,22 +731,22 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-ink flex items-center gap-2">
                         <ShieldAlert className="w-4 h-4 text-warn" />
-                        Disease &amp; Pest Predisposition
+                        {t("wx.disease")}
                       </span>
                       {isElevatedFungal ? (
                         <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300">
-                          ⚠ Elevated Fungal Risk
+                          {t("wx.fungalHigh")}
                         </span>
                       ) : (
                         <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-ash text-ink-soft border border-line">
-                          ✓ Low Disease Pressure
+                          {t("wx.fungalLow")}
                         </span>
                       )}
                     </div>
                     <p className="text-sm text-ink-soft leading-relaxed">
                       {isElevatedFungal
-                        ? `Average humidity around ${avgForecastRh}% and warm daytime highs (${highestTmax}°C) heighten predisposition to powdery mildew, blight, and sucking pest activity. Inspect bottom leaf canopy and ensure clear furrow drainage.`
-                        : `Ambient relative humidity averaging ${avgForecastRh}% keeps foliar disease incidence low. Continue regular monitoring during morning field walks.`}
+                        ? t("wx.fungalHighText", { rh: avgForecastRh, t: highestTmax })
+                        : t("wx.fungalLowText", { rh: avgForecastRh })}
                     </p>
                   </div>
 
@@ -755,14 +755,20 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-bold text-ink flex items-center gap-2">
                         <Compass className="w-4 h-4 text-brand" />
-                        Field Workability &amp; Operations
+                        {t("wx.fieldWork")}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-tint text-good border border-line">
-                        ✓ High Accessibility
-                      </span>
+                      {isWorkable ? (
+                        <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-tint text-good border border-line">
+                          {t("wx.workOk")}
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                          {t("wx.workWait")}
+                        </span>
+                      )}
                     </div>
                     <p className="text-sm text-ink-soft leading-relaxed">
-                      Firm surface soil condition offers optimal traction for machinery and manual field operations. Ideal timeframe for intercultural weeding, earthing up, mulching, and localized top-dressing of nitrogenous fertilizer.
+                      {isWorkable ? t("wx.workOkText") : t("wx.workWaitText")}
                     </p>
                   </div>
                 </div>
@@ -774,10 +780,11 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
                   </div>
                   <div className="space-y-1 text-sm">
                     <h4 className="font-bold text-white text-sm">
-                      This week at {isExplore ? displayName : "your farm"}
+                      {t("wx.weekAt", { place: isExplore ? displayName : t("wx.yourFarmPlace") })}
                     </h4>
                     <p className="text-ground/85 leading-relaxed">
-                      Over the upcoming 7 days, maximum temperatures will hover near {highestTmax}°C with {forecastRainTotal > 1 ? `${forecastRainTotal} mm expected precipitation` : `${drySpellDays} cumulative dry days`}. {isIrrigationNeeded ? "Focus on maintaining root-zone moisture through targeted irrigation and surface mulching." : "Utilize favorable clear skies to complete scheduled weeding and preventative crop protection."} All field activities can proceed safely during morning hours.
+                      {forecastRainTotal > 1 ? t("wx.weekRain", { t: highestTmax, mm: forecastRainTotal }) : t("wx.weekDry", { t: highestTmax, dry: drySpellDays })}{" "}
+                      {isIrrigationNeeded ? t("wx.weekIrr") : isWorkable ? t("wx.weekWork") : t("wx.weekWet")}
                     </p>
                   </div>
                 </div>

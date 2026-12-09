@@ -207,6 +207,10 @@ export async function createApp() {
   // is the key accepted and does the app_users table exist?
   app.get('/api/health/auth', async (req, res) => {
     if (!(SB_URL && SB_KEY)) return res.status(503).json({ status: 'error', reason: 'SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set on Vercel' });
+    // A key copied from a masked field ("eyJ••••") holds bullets that can't go in a header.
+    for (const [name, v] of [['SUPABASE_URL', SB_URL], ['SUPABASE_SERVICE_ROLE_KEY', SB_KEY]] as const) {
+      if (/[^\x20-\x7e]/.test(v)) return res.status(503).json({ status: 'error', reason: `${name} on Vercel contains hidden or masked characters (like •). Copy the real value again from Supabase → Project Settings → API and paste it.` });
+    }
     let host = '';
     try { host = new URL(SB_URL).host; } catch { return res.status(503).json({ status: 'error', reason: 'SUPABASE_URL is not a valid URL' }); }
     try {
