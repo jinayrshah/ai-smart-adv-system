@@ -46,11 +46,6 @@ class Settings(BaseSettings):
     GEMINI_FALLBACK_MODELS: str = "gemini-3-flash-preview"
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
 
-    # Bhashini (ULCA) — Architecture_Advisory.md §15
-    BHASHINI_USER_ID: str = ""
-    BHASHINI_API_KEY: str = ""  # the ULCA API key ("ulcaApiKey")
-    BHASHINI_PIPELINE_ID: str = "64392f96daac500b55c543cd"  # MeitY default pipeline
-
     # Disease model (Architecture_Advisory.md §22)
     DISEASE_MODEL_PATH: str = "models/disease_mobilenetv2_v1.keras"
     DISEASE_CLASSES_PATH: str = ""  # defaults to <model dir>/disease_classes.json

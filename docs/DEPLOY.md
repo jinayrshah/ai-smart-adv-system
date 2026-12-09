@@ -29,8 +29,7 @@ Scheduled data jobs (prices, weather, IMD bulletins) run in GitHub Actions and w
    | `PROXY_SHARED_SECRET` | Another long random string. **The same value goes on Vercel.** |
    | `CORS_ALLOW_ORIGINS` | Your Vercel URL, e.g. `https://ai-smart-adv-system.vercel.app` |
    | `DATA_GOV_IN_KEY`, `OPENWEATHER_API_KEY` | Your data keys |
-   | `GROQ_API_KEYS`, `GEMINI_API_KEY` | AI keys (Groq is tried first) |
-   | `BHASHINI_USER_ID`, `BHASHINI_API_KEY` | Optional, for answers in regional languages |
+   | `GROQ_API_KEYS`, `GEMINI_API_KEYS` | AI keys, comma-separated (Groq is tried first). They also translate answers into the farmer's language. |
 
    To make a random string, run `openssl rand -hex 32`.
 4. Deploy. When it's live, check these URLs:
