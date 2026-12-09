@@ -22,6 +22,8 @@ services:
         sync: false
       - key: SUPABASE_SERVICE_ROLE_KEY
         sync: false
+      - key: SENTRY_DSN            # optional error monitoring
+        sync: false
       - key: JWT_SECRET            # must equal JWT_SECRET on Vercel
         sync: false
       - key: PROXY_SHARED_SECRET   # must equal PROXY_SHARED_SECRET on Vercel

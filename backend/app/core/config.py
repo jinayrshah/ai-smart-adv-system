@@ -12,6 +12,9 @@ class Settings(BaseSettings):
         str_strip_whitespace=True,
     )
 
+    # Optional error monitoring (sentry.io DSN). Empty = off.
+    SENTRY_DSN: str = ""
+
     # Supabase
     SUPABASE_URL: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
