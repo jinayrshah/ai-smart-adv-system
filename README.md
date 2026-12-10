@@ -10,6 +10,12 @@ KhetMitra tells a farmer what to do this week on their own field: crop stage, wh
 |---|---|---|---|
 | ![Today screen](docs/screenshots/today.png) | ![Advisor screen](docs/screenshots/advisor-answer.png) | ![Prices screen](docs/screenshots/prices.png) | ![Weather screen](docs/screenshots/weather.png) |
 
+The same app in Hindi (every screen is available in English, Hindi, Marathi, Gujarati, Kannada and Telugu):
+
+| आज (Today) | भाव (Prices) | खेत (Farm) |
+|---|---|---|
+| ![Today in Hindi](docs/screenshots/hi-today.png) | ![Prices in Hindi](docs/screenshots/hi-prices.png) | ![Farm in Hindi](docs/screenshots/hi-farm.png) |
+
 ## What a farmer gets
 
 | Screen | What it does |

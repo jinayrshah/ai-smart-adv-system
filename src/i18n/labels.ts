@@ -13,3 +13,8 @@ export function cropLabel(t: TFunction, name: string): string {
 export function stateLabel(t: TFunction, name: string): string {
   return t(`states.${name.replace(/[^A-Za-z]/g, '')}`, { defaultValue: name });
 }
+
+/** A soil type as stored (e.g. "Black (काली)") in the user's language, or as-is. */
+export function soilLabel(t: TFunction, name: string): string {
+  return t(`soilTypes.${name.split(' (')[0].toLowerCase().replace(/ /g, '_')}`, { defaultValue: name });
+}

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { ArrowRight, Bug, CloudRain, Droplets, MessageCircle, Pencil, RefreshCw, Snowflake, Thermometer, TrendingDown, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
+import { soilLabel, stateLabel } from '../../i18n/labels';
 import type { TFunction } from 'i18next';
 import { HowWeKnow } from '../common/HowWeKnow';
 import { Skeleton } from '../common/Skeleton';
@@ -203,7 +204,7 @@ export const TodayView: React.FC<Props> = ({ farmView, onAsk, onEditFarm, onOpen
   return (
     <div className="space-y-4 pb-28 lg:pb-8">
       <section className="pt-2 pb-4" data-coach="stage">
-        <p className="text-ink-soft">{farm.name}{farm.district ? ` · ${farm.district}${farm.state ? `, ${farm.state}` : ''}` : ''}</p>
+        <p className="text-ink-soft">{farm.name}{farm.district ? ` · ${farm.district}${farm.state ? `, ${stateLabel(t, farm.state)}` : ''}` : ''}</p>
         <div className="mt-1 flex flex-wrap items-baseline gap-x-4 gap-y-1">
           <h1 className="text-3xl sm:text-4xl font-semibold text-ink">
             {crop ? `${cropName}${d ? `, ${d.stage.stage_name.toLowerCase()}` : ''}` : t('today.noCrop', 'No crop added')}
@@ -356,7 +357,7 @@ export const TodayView: React.FC<Props> = ({ farmView, onAsk, onEditFarm, onOpen
               </div>
             ) : (
               <div>
-                <p className="text-ink-soft">{t('today.noPrices', 'No recent {{crop}} prices reported in {{state}}.', { crop: cropName.toLowerCase(), state: farm.state || t('today.yourState', 'your state') })}</p>
+                <p className="text-ink-soft">{t('today.noPrices', 'No recent {{crop}} prices reported in {{state}}.', { crop: cropName.toLowerCase(), state: (farm.state && stateLabel(t, farm.state)) || t('today.yourState', 'your state') })}</p>
                 <button onClick={() => onOpen('priceTrends')} className="mt-3 h-11 px-4 rounded-full bg-ash text-ink font-medium hover:bg-tint inline-flex items-center gap-2">
                   {t('today.pickMandi', 'Pick a nearby mandi')} <ArrowRight size={16} aria-hidden />
                 </button>
@@ -383,7 +384,7 @@ export const TodayView: React.FC<Props> = ({ farmView, onAsk, onEditFarm, onOpen
               {d.soil_flags.slice(0, 3).map((f, i) => <li key={i} className="text-ink">{f.notes || f.flag_type.replace(/_/g, ' ')}</li>)}
             </ul>
           ) : farm.soilType ? (
-            <p className="text-ink">{farm.soilType}{d ? ` · ${t('today.soilOk', 'no problems flagged for this crop.')}` : ''}</p>
+            <p className="text-ink">{soilLabel(t, farm.soilType)}{d ? ` · ${t('today.soilOk', 'no problems flagged for this crop.')}` : ''}</p>
           ) : (
             <Muted>{t('today.soilEmpty', 'Add your soil type or Soil Health Card values for soil checks.')}</Muted>
           )}
