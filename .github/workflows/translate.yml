@@ -2,9 +2,6 @@ name: translate
 # Fills keys missing from hi/mr/gu/kn/te with Gemini translations and commits them to the branch it runs on.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-zuj1p9]
-    paths: [scripts/translate_locales.py, .github/workflows/translate.yml, src/i18n/locales/en.json]
 permissions:
   contents: write
 jobs:
