@@ -630,10 +630,10 @@
     "semantic_hash": "5689e2c53ba0244088f12d2f44db0340"
   },
   "backend/scripts/generate_market_coverage.py": {
-    "mtime": 1794853347.4294555,
-    "seen": 1796888825.3601477,
-    "ast_hash": "b1739b4a9272b5f372031f8ff881ae5b",
-    "semantic_hash": "b1739b4a9272b5f372031f8ff881ae5b"
+    "mtime": 1796905604.4712143,
+    "seen": 1796906460.686105,
+    "ast_hash": "bb2f6bc0b663fc65191ab7c0a4edd42d",
+    "semantic_hash": ""
   },
   "backend/tests/__init__.py": {
     "mtime": 1794853347.4294555,
@@ -942,9 +942,9 @@
     "semantic_hash": ""
   },
   "src/components/market/MarketDataView.tsx": {
-    "mtime": 1796848701.1324296,
-    "seen": 1796888825.3603213,
-    "ast_hash": "615c704b35f69586277ac0a73e4ccbd9",
+    "mtime": 1796906230.6021295,
+    "seen": 1796906460.68754,
+    "ast_hash": "21d72c30b9b2559da3a6790913644184",
     "semantic_hash": ""
   },
   "src/components/market/MarketInsightCard.tsx": {
@@ -954,9 +954,9 @@
     "semantic_hash": ""
   },
   "src/components/market/PriceContextHeader.tsx": {
-    "mtime": 1794853347.8146088,
-    "seen": 1796888825.3603256,
-    "ast_hash": "0cbbd2a9e15c05d3f6149a21c3b5ba87",
+    "mtime": 1796906214.420299,
+    "seen": 1796906460.6875622,
+    "ast_hash": "cc9f2dd580b14224c8d80b37e877421c",
     "semantic_hash": ""
   },
   "src/components/market/PriceTrendChart.tsx": {
@@ -982,12 +982,6 @@
     "seen": 1796888825.360336,
     "ast_hash": "3049638170812f2bbc6014ba28514448",
     "semantic_hash": ""
-  },
-  "src/data/agriculture_knowledge.json": {
-    "mtime": 1794853347.81591,
-    "seen": 1796888825.3603382,
-    "ast_hash": "082d1d88f0726c8d0e4441d90bc5efb8",
-    "semantic_hash": "082d1d88f0726c8d0e4441d90bc5efb8"
   },
   "src/data/indiaGeo.ts": {
     "mtime": 1794853347.8159714,
@@ -1188,16 +1182,10 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1794853347.4100206,
-    "seen": 1796888825.3603938,
-    "ast_hash": "315ce3a828bf739b405cdba1cfdd1761",
-    "semantic_hash": "315ce3a828bf739b405cdba1cfdd1761"
-  },
-  "Architecture_Frontend.md": {
-    "mtime": 1794853347.4100206,
-    "seen": 1796888825.3603964,
-    "ast_hash": "259be824e772e3565c36f4973da8ea2c",
-    "semantic_hash": "259be824e772e3565c36f4973da8ea2c"
+    "mtime": 1796905604.4803426,
+    "seen": 1796906460.6881268,
+    "ast_hash": "23b1453a33a6eed6f9e35bc11ec576e8",
+    "semantic_hash": ""
   },
   "CLAUDE.md": {
     "mtime": 1794853347.4100206,
@@ -1211,40 +1199,16 @@
     "ast_hash": "06ec4192092b29c45860aca67144389e",
     "semantic_hash": "06ec4192092b29c45860aca67144389e"
   },
-  "Implementationplan_Frontend.md": {
-    "mtime": 1794853347.4100206,
-    "seen": 1796888825.3604047,
-    "ast_hash": "2399af11c2cb0c88315ed0ab3e0e3703",
-    "semantic_hash": "2399af11c2cb0c88315ed0ab3e0e3703"
-  },
-  "Implementationplan_MarketData_Weather.md": {
-    "mtime": 1794853347.4100206,
-    "seen": 1796888825.3604066,
-    "ast_hash": "0a28a676a81f1192806f363fe8b6a44f",
-    "semantic_hash": "0a28a676a81f1192806f363fe8b6a44f"
-  },
   "LOCAL_DEV_GUIDE.md": {
-    "mtime": 1796818588.1590366,
-    "seen": 1796888825.3604088,
-    "ast_hash": "6cdffac85f4e6009f505b2a833472b26",
+    "mtime": 1796905604.4784214,
+    "seen": 1796906460.6881614,
+    "ast_hash": "0e53968b4b0cdb39ceb73e5d8822f022",
     "semantic_hash": ""
   },
-  "MARKET_COVERAGE.md": {
-    "mtime": 1794853347.4100206,
-    "seen": 1796888825.360411,
-    "ast_hash": "8f4bd34a86f3d5020db3c2cdaefb83c7",
-    "semantic_hash": "8f4bd34a86f3d5020db3c2cdaefb83c7"
-  },
-  "PROJECT_DETAILS.md": {
-    "mtime": 1794853347.4100206,
-    "seen": 1796888825.3604136,
-    "ast_hash": "19c82b63f0e7d9d0a945fc10e1261da0",
-    "semantic_hash": "19c82b63f0e7d9d0a945fc10e1261da0"
-  },
   "README.md": {
-    "mtime": 1796453037.0106647,
-    "seen": 1796888825.3604155,
-    "ast_hash": "2b423f55c850f07f8b9b2f92ef0f295a",
+    "mtime": 1796905678.86428,
+    "seen": 1796906460.6881628,
+    "ast_hash": "c6aee6193e58614b89e3260ba6abb3cf",
     "semantic_hash": ""
   },
   "backend/requirements.txt": {
@@ -1271,12 +1235,6 @@
     "ast_hash": "6bab871f0e12c45d2b2d15f5cd204c1d",
     "semantic_hash": "6bab871f0e12c45d2b2d15f5cd204c1d"
   },
-  "docs/branch-notes/accuracy-and-bugfix-sweep.md": {
-    "mtime": 1794853347.7720778,
-    "seen": 1796888825.3604329,
-    "ast_hash": "aa88ca2ffd4c15123222992a616e3b47",
-    "semantic_hash": "aa88ca2ffd4c15123222992a616e3b47"
-  },
   "docs/data-layer/Architecture_MarketData_Weather.md": {
     "mtime": 1794853347.7720778,
     "seen": 1796888825.3604343,
@@ -1301,35 +1259,11 @@
     "ast_hash": "4e76304b410f4de3448618c93c485e6f",
     "semantic_hash": ""
   },
-  "docs/fixesbyclaude/Cleanup_Frontend_Baseline.md": {
-    "mtime": 1794853347.7746077,
-    "seen": 1796888825.3604424,
-    "ast_hash": "59eda6efa0d4e02a852d143e68821c23",
-    "semantic_hash": "59eda6efa0d4e02a852d143e68821c23"
-  },
-  "docs/fixesbyclaude/README_updated.md": {
-    "mtime": 1794853347.774934,
-    "seen": 1796888825.3604443,
-    "ast_hash": "c14372b282df9d07eba18d833f457beb",
-    "semantic_hash": "c14372b282df9d07eba18d833f457beb"
-  },
-  "docs/fixesbyclaude/Revisions_MarketWeather.md": {
-    "mtime": 1794853347.774934,
-    "seen": 1796888825.3604462,
-    "ast_hash": "1368317411873889ad3cf3ed7db5c89f",
-    "semantic_hash": "1368317411873889ad3cf3ed7db5c89f"
-  },
   "index.html": {
     "mtime": 1796453037.0106647,
     "seen": 1796888825.3604517,
     "ast_hash": "d30169f323daff720657a1d9fdfea032",
     "semantic_hash": ""
-  },
-  "docs/fixesbyclaude/accuracy-and-bugfix-sweep.pdf": {
-    "mtime": 1794853347.7760777,
-    "seen": 1796888825.3604543,
-    "ast_hash": "0f9cc7a16595f4e504228b821521158b",
-    "semantic_hash": "0f9cc7a16595f4e504228b821521158b"
   },
   "src/components/advisor/AdvisorView.tsx": {
     "mtime": 1796902355.5581512,
@@ -1536,9 +1470,9 @@
     "semantic_hash": ""
   },
   "docs/EVALS.md": {
-    "mtime": 1796848936.8860576,
-    "seen": 1796888825.3604228,
-    "ast_hash": "a03568d8b074a345666acb4e4d8c0c9a",
+    "mtime": 1796906455.3146567,
+    "seen": 1796906460.6882174,
+    "ast_hash": "19330f6785cff6c3316dfe7102fa59b3",
     "semantic_hash": ""
   },
   "docs/plan/IMPROVEMENT_PLAN.md": {
@@ -1707,6 +1641,60 @@
     "mtime": 1796902181.761539,
     "seen": 1796902374.58194,
     "ast_hash": "d7c517dec0d5131ea7a1cbdc8e127f92",
+    "semantic_hash": ""
+  },
+  ".github/workflows/screenshots.yml": {
+    "mtime": 1796905805.0948617,
+    "seen": 1796906460.6832876,
+    "ast_hash": "0eae9f010b1c8ea6e823107fd758763b",
+    "semantic_hash": ""
+  },
+  "backend/knowledge/wheat_soybean_tomato_maize.yaml": {
+    "mtime": 1796903430.9938333,
+    "seen": 1796906460.686103,
+    "ast_hash": "9b2b12c50e6f0779146a2ce9262d415f",
+    "semantic_hash": ""
+  },
+  "scripts/take-screenshots.mjs": {
+    "mtime": 1796906250.1385736,
+    "seen": 1796906460.6870852,
+    "ast_hash": "084bc24c7a9f3ea5a0023254756653dc",
+    "semantic_hash": ""
+  },
+  "docs/data-layer/MARKET_COVERAGE.md": {
+    "mtime": 1794853347.4100206,
+    "seen": 1796906460.6883354,
+    "ast_hash": "8f4bd34a86f3d5020db3c2cdaefb83c7",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/advisor-answer.png": {
+    "mtime": 1796906408.400306,
+    "seen": 1796906460.6884325,
+    "ast_hash": "17225dec8e60bd2fc598cf482cb0df71",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/advisor.png": {
+    "mtime": 1796905969.0122902,
+    "seen": 1796906460.6884341,
+    "ast_hash": "1dcfbfeb3d48d010abd33a067efdeda3",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/prices.png": {
+    "mtime": 1796906408.400306,
+    "seen": 1796906460.6884358,
+    "ast_hash": "b458611c0b5ce565c7ff025f2058dac7",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/today.png": {
+    "mtime": 1796906214.408299,
+    "seen": 1796906460.6884367,
+    "ast_hash": "575d46ff32e802f7e3e95bddfee753a2",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/weather.png": {
+    "mtime": 1796905969.0122902,
+    "seen": 1796906460.688438,
+    "ast_hash": "df9ee5db32c6724c08588a357c739c18",
     "semantic_hash": ""
   },
   "package-lock.json": {

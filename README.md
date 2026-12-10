@@ -76,7 +76,7 @@ Scheduled jobs (GitHub Actions, secrets `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_K
 
 | Workflow | When (IST) | Job |
 |---|---|---|
-| `ingest-mandi` | 15:30 and 21:30 daily | New mandi prices from data.gov.in |
+| `ingest-mandi` | 15:30 and 21:30 daily | New mandi prices from data.gov.in (needs an Indian network, see [`docs/DEPLOY.md`](docs/DEPLOY.md)) |
 | `ingest-weather` | 4 times a day, plus a morning reconcile | Weather fusion, archive reconcile, NASA POWER check, crop stage recompute |
 | `ingest-agromet` | Tuesday and Friday 16:43 | IMD district agromet bulletins for every farm district |
 | `prune` | Weekly | Retention limits |
