@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796906728.9077723,
-    "seen": 1796906759.2464528,
-    "ast_hash": "e271c7a12fbbb4652b5f0966753f8f7e",
+    "mtime": 1796911095.1083696,
+    "seen": 1796911100.7140853,
+    "ast_hash": "648d145062be8817c236b1df2abd3efe",
     "semantic_hash": ""
   },
   "backend/requirements.txt": {
@@ -1272,15 +1272,15 @@
     "semantic_hash": ""
   },
   "src/components/farmer/FarmView.tsx": {
-    "mtime": 1796848607.1992924,
-    "seen": 1796888825.360285,
-    "ast_hash": "2d584ce10dd061cd5ce1422bda8f134d",
+    "mtime": 1796911070.5051677,
+    "seen": 1796911100.712709,
+    "ast_hash": "63f9885d615a20a79d87da1c5662501f",
     "semantic_hash": ""
   },
   "src/components/home/TodayView.tsx": {
-    "mtime": 1796908269.9888296,
-    "seen": 1796910508.1665306,
-    "ast_hash": "f9238ce8da2b5a44962f6475d2cd92a1",
+    "mtime": 1796911070.507542,
+    "seen": 1796911100.7128398,
+    "ast_hash": "09528cd9695717db43b7a85b4ef5ad53",
     "semantic_hash": ""
   },
   "supabase/migrations/20261101000000_app_users.sql": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/screenshots.yml": {
-    "mtime": 1796906755.455232,
-    "seen": 1796906759.2393556,
-    "ast_hash": "161189ce696aed165d04b556b0e499e6",
+    "mtime": 1796910592.2196672,
+    "seen": 1796911100.7062876,
+    "ast_hash": "60177030dbb06fb88cf4ca6c6015f13d",
     "semantic_hash": ""
   },
   "backend/knowledge/wheat_soybean_tomato_maize.yaml": {
@@ -1656,9 +1656,9 @@
     "semantic_hash": ""
   },
   "scripts/take-screenshots.mjs": {
-    "mtime": 1796906250.1385736,
-    "seen": 1796906460.6870852,
-    "ast_hash": "084bc24c7a9f3ea5a0023254756653dc",
+    "mtime": 1796910874.2349045,
+    "seen": 1796911100.7123873,
+    "ast_hash": "3894122b5ee782b633427e78b14663dc",
     "semantic_hash": ""
   },
   "docs/data-layer/MARKET_COVERAGE.md": {
@@ -1710,9 +1710,27 @@
     "semantic_hash": ""
   },
   "src/i18n/labels.ts": {
-    "mtime": 1796907975.611099,
-    "seen": 1796910508.166613,
-    "ast_hash": "27d174805467e38c2822faa364419542",
+    "mtime": 1796911067.0967,
+    "seen": 1796911100.7132974,
+    "ast_hash": "edc9786c3b0dec1cb77d25758d56e8b6",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/hi-farm.png": {
+    "mtime": 1796911054.8217819,
+    "seen": 1796911100.7146306,
+    "ast_hash": "48712dc422a6d5b83d4cc9b5a72c08b9",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/hi-prices.png": {
+    "mtime": 1796911054.8217819,
+    "seen": 1796911100.7146335,
+    "ast_hash": "1e9b1a79209501ecdfaca61db46fad37",
+    "semantic_hash": ""
+  },
+  "docs/screenshots/hi-today.png": {
+    "mtime": 1796911054.8257818,
+    "seen": 1796911100.7146356,
+    "ast_hash": "b080a87e2a50890a4083875dc68d5c34",
     "semantic_hash": ""
   },
   "package-lock.json": {

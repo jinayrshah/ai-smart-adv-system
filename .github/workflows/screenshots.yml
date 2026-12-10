@@ -2,6 +2,10 @@ name: screenshots
 # Run from the Actions tab on a branch: it screenshots the live app and commits docs/screenshots/ to that branch.
 on:
   workflow_dispatch:
+    inputs:
+      lang:
+        description: UI language code (empty = English, e.g. hi)
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -11,6 +15,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: mkdir -p docs/screenshots && npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: node scripts/take-screenshots.mjs
+        env:
+          UI_LANG: ${{ inputs.lang }}
+          ASK: ${{ inputs.lang && '0' || '1' }}
       - name: Commit screenshots
         run: |
           git config user.name "github-actions[bot]"

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { cropLabel, soilLabel, stateLabel } from '../../i18n/labels';
 import { Loader2, LogOut, Pencil } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import type { FarmerProfileView } from '../../lib/farmerProfile';
@@ -66,7 +67,7 @@ export const FarmView: React.FC<{ farmView: FarmerProfileView | null; onEditFarm
           <h2 className="text-lg font-semibold text-ink mb-2">{t('farm.field')}</h2>
           <dl>
             <Row k={t('farm.name')} v={farm?.name} />
-            <Row k={t('farm.location')} v={farm ? [farm.district, farm.state].filter(Boolean).join(', ') || null : null} />
+            <Row k={t('farm.location')} v={farm ? [farm.district, farm.state && stateLabel(t, farm.state)].filter(Boolean).join(', ') || null : null} />
             <Row k={t('farm.coords')} v={farm?.lat != null && farm?.lon != null ? `${farm.lat.toFixed(4)}, ${farm.lon.toFixed(4)}` : null} />
             <Row k={t('farm.size')} v={farm?.fieldSizeAcres != null ? t('farm.acres', { n: farm.fieldSizeAcres }) : null} />
             <Row k={t('farm.irrigation')} v={farm?.irrigationType ? t(`farm.irr_${farm.irrigationType}`, { defaultValue: farm.irrigationType }) : null} />
@@ -76,10 +77,10 @@ export const FarmView: React.FC<{ farmView: FarmerProfileView | null; onEditFarm
         <section className="bg-surface rounded-2xl p-5 sm:p-6">
           <h2 className="text-lg font-semibold text-ink mb-2">{t('farm.cropSoil')}</h2>
           <dl>
-            <Row k={t('farm.crop')} v={crop ? `${crop.name}${crop.variety ? ` (${crop.variety})` : ''}` : null} />
+            <Row k={t('farm.crop')} v={crop ? `${cropLabel(t, crop.name)}${crop.variety ? ` (${crop.variety})` : ''}` : null} />
             <Row k={t('farm.sown')} v={crop?.sowingDate ? formatIsoDate(crop.sowingDate) : crop ? t('farm.notSown') : null} />
             <Row k={t('farm.season')} v={crop?.season ? t(`farm.season_${crop.season}`, { defaultValue: crop.season }) : null} />
-            <Row k={t('farm.soilType')} v={farm?.soilType} />
+            <Row k={t('farm.soilType')} v={farm?.soilType ? soilLabel(t, farm.soilType) : farm?.soilType} />
             <Row k={t('farm.soilTest')} v={hasNpk ? `${npk.n ?? '–'} / ${npk.p ?? '–'} / ${npk.k ?? '–'}, ${npk.ph ?? '–'}` : null} />
           </dl>
         </section>
