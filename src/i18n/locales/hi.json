@@ -847,12 +847,12 @@
     "sowingWhy": "फसल की अवस्था पता लगाने के लिए इस्तेमाल किया जाता है। हम इसका अंदाज़ा नहीं लगाते।"
   },
   "soilTypes": {
-    "black": "Black (काली)",
-    "alluvial": "Alluvial (जलोढ़)",
-    "red": "Red (लाल)",
-    "loamy": "Loamy (दोमट)",
-    "sandy_loam": "Sandy loam (बलुई दोमट)",
-    "clay_loam": "Clay loam (चिकनी दोमट)"
+    "black": "काली मिट्टी",
+    "alluvial": "जलोढ़ मिट्टी",
+    "red": "लाल मिट्टी",
+    "loamy": "दोमट मिट्टी",
+    "sandy_loam": "बलुई दोमट",
+    "clay_loam": "चिकनी दोमट"
   },
   "schemesCard": {
     "title": "किसानों के लिए सरकारी योजनाएँ",

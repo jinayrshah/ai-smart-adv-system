@@ -6,7 +6,8 @@ import en from './locales/en.json';
 
 // English ships in the main bundle (it is also the fallback). Other languages are separate
 // chunks, fetched only when chosen, so most visitors don't download five dictionaries.
-// Marathi and Gujarati: machine-drafted dictionaries (README §8), pending native-speaker review.
+// Strings added on 2026-12-10 in all five languages are Gemini machine translations
+// (scripts/translate_locales.py), pending native-speaker review, as are Marathi and Gujarati overall.
 const loaders: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
   hi: () => import('./locales/hi.json'),
   kn: () => import('./locales/kn.json'),
