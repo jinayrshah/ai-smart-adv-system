@@ -11,11 +11,20 @@ await page.goto(base, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: /sample farm/i }).first().click();
 await page.getByRole('button', { name: 'Advisor' }).first().waitFor({ timeout: 90_000 });
 await page.waitForTimeout(15_000);
+const skip = page.getByRole('button', { name: 'Skip' });
+if (await skip.count()) await skip.first().click();
+await page.waitForTimeout(1_000);
 await shot('today');
 
 for (const [tab, name] of [['Advisor', 'advisor'], ['Prices', 'prices'], ['Weather', 'weather']]) {
   await page.getByRole('button', { name: tab }).first().click();
   await page.waitForTimeout(12_000);
+  if (name === 'prices') {
+    // Show a crop and state with plenty of recent mandi reports.
+    await page.locator('select').nth(0).selectOption({ label: 'Cotton' }).catch(() => {});
+    await page.locator('select').nth(1).selectOption({ label: 'Gujarat' }).catch(() => {});
+    await page.waitForTimeout(12_000);
+  }
   await shot(name);
 }
 if (process.env.ASK !== '0') {
