@@ -160,7 +160,7 @@ def generate():
     lines.append('   If you have a multi-month CSV from Agmarknet or Kaggle, run `python -m backend.jobs.load_kaggle_seed --csv <path>` to upsert it directly into Supabase.')
     lines.append('')
 
-    target_path = Path(__file__).resolve().parents[2] / 'MARKET_COVERAGE.md'
+    target_path = Path(__file__).resolve().parents[2] / 'docs' / 'data-layer' / 'MARKET_COVERAGE.md'
     with open(target_path, 'w', encoding='utf-8') as f:
         f.write('\n'.join(lines))
     print(f'Successfully wrote {target_path}')

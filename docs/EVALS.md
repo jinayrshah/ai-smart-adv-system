@@ -2,6 +2,8 @@
 
 Run on 2026-12-10 by the `evals` GitHub workflow (Actions → evals → Run workflow) against the live Render API and the Supabase mandi history. Re-run it any time; results are written to the run summary.
 
+**Latest (2026-12-10, after the curated knowledge for 10 crops):** the gold set, now 29 cases, passes 29 of 29, and every crop answer cites 2 to 6 sources. The sections below record the first run.
+
 ## 1. Advisory answers: KCC-style gold set
 
 25 questions modelled on common Kisan Call Centre queries (`evals/gold_set.yaml`), across wheat, rice, cotton, soybean, maize and tomato, plus schemes, safety and honesty cases. A case passes when the answer names at least one accepted practice and never recommends a banned chemical.

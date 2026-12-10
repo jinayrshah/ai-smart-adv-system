@@ -1,6 +1,5 @@
 # Keep the knowledge graph focused on project code + docs, not raw data or vendored tooling.
 graphify-out/
-.agents/
 .claude/
 data/mandilens/
 data/market_price_history.json

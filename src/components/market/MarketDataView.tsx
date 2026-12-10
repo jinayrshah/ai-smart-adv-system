@@ -71,15 +71,17 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
   const [error, setError] = useState<string | null>(null);
   const [more, setMore] = useState<MoreTab>("calc");
   const [autoPicked, setAutoPicked] = useState(false);
-  const pickTried = React.useRef(false);
+  const pickTried = React.useRef("");
+  const trendReq = React.useRef(0);
   // A "Compare" tap in the mandi list below should show the comparison.
   useEffect(() => { if (externalCompareSlots.length) setMore("compare"); }, [externalCompareSlots.length]);
 
   // Open on a real mandi instead of an empty "choose a mandi": the latest report for this crop
   // from the farm's district, or else from the state.
   useEffect(() => {
-    if (pickTried.current || market || !commodity || !state) return;
-    pickTried.current = true;
+    const key = `${commodity}|${state}`;
+    if (pickTried.current === key || market || !commodity || !state) return;
+    pickTried.current = key;
     fetchLatestPrices(commodity, state, undefined, undefined, 50).then((r) => {
       const recs = r.records.filter((x) => x.modal_price != null && x.market);
       const pick = recs.find((x) => preferDistrict && x.district === preferDistrict) || recs[0];
@@ -93,6 +95,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
     if (prevState.current !== state) {
       setMarket("");
       setTrendData(null);
+      trendReq.current += 1; // drop any answer still on its way for the old state
       prevState.current = state;
     }
   }, [state]);
@@ -118,15 +121,16 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
   }, [commodity, state, market, rangeDays]);
 
   const loadTrend = async () => {
+    const req = ++trendReq.current;
     setLoading(true);
     setError(null);
     try {
       const data = await fetchMarketTrend(commodity, market, state, rangeDays);
-      setTrendData(data);
+      if (req === trendReq.current) setTrendData(data);
     } catch (err: any) {
-      setError(err.message || "Failed to load market trend");
+      if (req === trendReq.current) setError(err.message || "Failed to load market trend");
     } finally {
-      setLoading(false);
+      if (req === trendReq.current) setLoading(false);
     }
   };
 
