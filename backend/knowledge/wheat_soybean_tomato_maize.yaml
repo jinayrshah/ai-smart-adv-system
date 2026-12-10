@@ -1,0 +1,92 @@
+# Crop-protection, nutrient and water passages for wheat, soybean, tomato and maize.
+# Summarised from public ICAR institute and SAU guidance (ICAR-IIWBR Karnal, PAU Ludhiana,
+# ICAR-IISR Indore, ICAR-IIHR Bengaluru, ICAR-IIVR Varanasi, ICAR-IIMR Ludhiana and the
+# ICAR fall armyworm advisory) and the TNAU Agritech portal. Doses follow CIB&RC labels.
+# A KVK scientist should review before this is treated as final.
+
+documents:
+  - title: "Wheat: Rusts, Smut, Termites and Aphids"
+    doc_type: disease_treatment
+    crop: Wheat
+    source_url: "https://iiwbr.icar.gov.in"
+    license_note: "Summary of public ICAR-IIWBR / PAU guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Yellow rust (stripe rust) of wheat. Bright yellow powder in stripes between the leaf veins; the powder comes off on fingers. It starts in patches, mostly in December to February in cool (10 to 15 °C), humid or foggy weather, first in the foothill districts. Grow resistant varieties recommended for your zone. At the first patches spray propiconazole 25 EC or tebuconazole 25.9 EC at 1 ml per litre (about 200 ml in 200 litres per acre), and repeat after 15 days if it spreads.
+      - |
+        Brown rust (leaf rust) of wheat shows as scattered round orange-brown pustules on leaves, later in the season and in warmer weather than yellow rust. Black stem rust gives dark reddish-brown elongated pustules on stems and leaf sheaths, mainly in central and southern India. Both are controlled with the same sprays: propiconazole 25 EC or tebuconazole 25.9 EC at 1 ml per litre when pustules first appear.
+      - |
+        Loose smut and Karnal bunt of wheat. Loose smut turns the whole ear into black powder at heading; Karnal bunt turns part of the grain black with a fishy smell. Both spread through seed: use certified seed and treat seed with carboxin 75 WP at 2.5 g per kg or tebuconazole 2 DS at 1.25 g per kg before sowing. Do not keep seed from an affected field.
+      - |
+        Termites in wheat. Plants dry up in patches and pull out easily, with roots eaten and soil tunnels; worse in light, dry soils and where raw (undecomposed) farmyard manure was used. Use only well-rotted manure, irrigate on time, destroy termite mounds near the field, and use seed treatment or a soil application with an insecticide registered for wheat termites (such as fipronil) as per the label.
+      - |
+        Aphids in wheat. Small green insects cluster on leaves and ears from late January, making the plant sticky. Ladybird beetles and other natural enemies usually keep them down, so spray only if there are more than 10 to 15 aphids per tiller, and then only the affected strips with an insecticide registered for wheat aphids. Avoid early sprays that kill the ladybirds.
+  - title: "Wheat: Irrigation, Nitrogen and Micronutrients"
+    doc_type: agronomy_pop
+    crop: Wheat
+    source_url: "https://iiwbr.icar.gov.in"
+    license_note: "Summary of public ICAR-IIWBR / PAU package of practices"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Critical irrigation stages of wheat. The most important irrigation is at crown root initiation (CRI), 20 to 25 days after sowing; missing it cuts tillers and yield sharply. With enough water, irrigate also at tillering (40 to 45 days), jointing (60 to 65 days), flowering (80 to 85 days), milk (100 to 105 days) and dough (115 to 120 days). With only 2 irrigations give them at CRI and flowering; with 3, at CRI, jointing and milk. Avoid irrigating in strong wind late in the season, which causes lodging.
+      - |
+        Nitrogen for irrigated timely sown wheat is about 120 to 150 kg N per hectare (about 260 to 325 kg urea). Give half as basal at sowing with full phosphorus and potash, and the other half with the first irrigation at CRI; on light soils split it into three. Nitrogen deficiency shows as pale plants with older leaves yellowing from the tip. Use the Soil Health Card to adjust the dose.
+      - |
+        Zinc and manganese deficiency in wheat. Zinc deficiency gives stunted plants with pale, bronzed patches on middle leaves; apply zinc sulphate (21%) at 25 kg per hectare at sowing, or spray 0.5% zinc sulphate. Manganese deficiency, common on light soils after rice, shows as grey-white streaks and spots between the veins of middle leaves; spray 0.5% manganese sulphate (1 kg in 200 litres per acre) 2 to 4 days before the first irrigation and repeat weekly 2 to 3 times.
+      - |
+        Terminal heat in wheat. Temperatures above 32 to 34 °C during grain filling in March shrivel the grain. Sow on time (first half of November in the north-west), choose heat-tolerant varieties for late sowing, and give a light irrigation when hot dry winds are forecast during grain filling, avoiding windy days.
+  - title: "Soybean: Pests, Diseases and Seed Treatment"
+    doc_type: disease_treatment
+    crop: Soybean
+    source_url: "https://iisrindore.icar.gov.in"
+    license_note: "Summary of public ICAR-IISR Indore guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Yellow mosaic virus of soybean. Bright yellow patches mixed with green on the leaves, which may crinkle; plants stay small with few pods. It is spread by whitefly and cannot be cured. Grow resistant varieties recommended for your state, uproot and destroy infected plants as soon as they appear, set yellow sticky traps, and control whitefly with a spray of the pre-mix betacyfluthrin + imidacloprid at 350 ml per hectare or thiamethoxam + lambda-cyhalothrin at 125 ml per hectare.
+      - |
+        Girdle beetle in soybean. The female cuts two rings around the stem or leaf stalk and lays an egg between them; the part above the rings wilts and dries, and the larva tunnels inside the stem. At the start, cut and destroy the wilted parts. If damage spreads, spray thiacloprid 21.7 SC at 750 ml per hectare, or profenofos 50 EC at 1.25 litres per hectare, or chlorantraniliprole 18.5 SC at 150 ml per hectare.
+      - |
+        Leaf-eating caterpillars of soybean (semilooper, tobacco caterpillar and others) make holes and can strip the leaves at flowering and pod formation. Install bird perches (about 50 per hectare) and pheromone traps for monitoring, and spray chlorantraniliprole 18.5 SC at 150 ml per hectare or another insecticide registered for soybean defoliators when about 4 larvae per metre row are seen.
+      - |
+        Soybean rust and other foliar diseases. Rust shows as small tan to dark brown raised spots on the underside of leaves, with early leaf fall in humid weather; spray hexaconazole 5 EC at 800 ml per hectare or tebuconazole 25.9 EC at 625 ml per hectare. Aerial blight (Rhizoctonia) gives water-soaked patches that spread in dense, wet crops; improve drainage and spacing.
+      - |
+        Soybean seed treatment and sowing. First treat seed with a fungicide (thiram + carbendazim 2:1 at 3 g per kg, or Trichoderma viride at 5 g per kg) and, where stem fly or whitefly is a problem, thiamethoxam 30 FS at 10 ml per kg. Just before sowing apply Rhizobium and PSB cultures at 5 g each per kg seed, separately from the fungicide. Sow after at least 100 mm of monsoon rain, about 3 cm deep, on broad bed-furrow or ridge-furrow so extra water drains away.
+  - title: "Tomato: Blights, Leaf Curl, Fruit Borer and Fruit Disorders"
+    doc_type: disease_treatment
+    crop: Tomato
+    source_url: "https://iihr.res.in"
+    license_note: "Summary of public ICAR-IIHR / ICAR-IIVR guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Early blight of tomato (Alternaria). Brown spots with rings inside like a target ("concentric rings"), first on older lower leaves, with yellowing around them; can also spot stems and fruits. Remove lower infected leaves, stake plants, avoid overhead watering, and spray mancozeb 75 WP at 2.5 g per litre, or chlorothalonil 75 WP at 2 g per litre, or azoxystrobin 23 SC at 1 ml per litre, repeating every 10 to 15 days in humid weather.
+      - |
+        Late blight of tomato (Phytophthora). Large dark, water-soaked patches on leaves and stems that spread fast in cool, wet, cloudy weather, with white fungal growth under the leaf in the morning; fruits get firm brown greasy patches. Remove and destroy infected plants, and spray metalaxyl + mancozeb 72 WP at 2.5 g per litre or cymoxanil + mancozeb at 3 g per litre; protect healthy fields with mancozeb before rain.
+      - |
+        Tomato leaf curl virus. Leaves curl upward, become small, thick and crinkled, plants are bushy and stunted with few fruits. It is spread by whitefly and cannot be cured. Raise the nursery under 40-mesh insect net, grow virus-tolerant hybrids, set yellow sticky traps, uproot infected plants early, grow 2 border rows of maize, and control whitefly with an insecticide registered for tomato, alternating chemicals.
+      - |
+        Tomato fruit borer (Helicoverpa). Green to brown caterpillars bore round holes in fruits, with the rear half of the body outside. Plant one row of African marigold for every 16 rows of tomato as a trap crop, set pheromone traps at 5 per hectare, spray HaNPV at 250 larval equivalents per hectare in the evening, and if damage continues spray emamectin benzoate 5 SG at 0.4 g per litre or chlorantraniliprole 18.5 SC at 0.3 ml per litre. Pick and destroy bored fruits.
+      - |
+        Blossom end rot and cracking of tomato fruits are not diseases. Blossom end rot is a dark sunken leathery patch at the bottom of the fruit, caused by calcium shortage in the fruit when watering is irregular; keep soil evenly moist with regular light irrigation and mulch, avoid excess nitrogen, and spray calcium nitrate at 5 g per litre twice at fruit set. Fruit cracking follows a heavy watering after a dry spell, so water regularly.
+      - |
+        Bacterial wilt of tomato. The whole plant wilts suddenly while leaves are still green, often in hot weather; a cut stem placed in a glass of clear water releases a milky white stream within minutes. There is no spray cure. Uproot and destroy wilted plants, do not grow tomato, brinjal, chilli or potato in that field for 2 to 3 years, avoid waterlogging, and use resistant varieties or grafted seedlings.
+  - title: "Maize: Fall Armyworm, Stem Borer, Leaf Blight and Nutrients"
+    doc_type: disease_treatment
+    crop: Maize
+    source_url: "https://iimr.icar.gov.in"
+    license_note: "Summary of public ICAR-IIMR guidance and the ICAR fall armyworm advisory; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Fall armyworm in maize. Young larvae scrape leaves leaving papery "windows"; older larvae eat into the whorl leaving ragged holes and wet sawdust-like droppings. The larva has an inverted Y on the head and four dark dots in a square near the tail. Act when 5% of seedlings or 10% of whorls are damaged. Put a pinch of sand mixed with lime into the whorl at the early stage, crush egg masses, set pheromone traps at 5 per hectare (15 for mass trapping), and release Trichogramma.
+      - |
+        Chemical control of fall armyworm: direct the spray into the whorl in the morning or evening. Use emamectin benzoate 5 SG at 0.4 g per litre, or chlorantraniliprole 18.5 SC at 0.4 ml per litre, or spinetoram 11.7 SC at 0.5 ml per litre, alternating chemicals between sprays. At the late whorl stage a poison bait of rice bran 10 kg with jaggery 2 kg and thiodicarb 100 g, kept overnight and put into the whorls, also works.
+      - |
+        Maize stem borer (Chilo). Small holes in a row across the leaves ("shot holes") and a dried central shoot ("dead heart") in young plants. Release Trichogramma chilonis at about 1 lakh per hectare at 10 to 15 days, remove and destroy dead hearts, and if more than 10% of plants are affected spray chlorantraniliprole 18.5 SC at 0.3 ml per litre into the whorl.
+      - |
+        Turcicum leaf blight of maize: long, cigar-shaped grey-green to tan lesions on leaves, from the lower leaves upward, in cool humid weather. Grow tolerant hybrids and spray mancozeb 75 WP at 2.5 g per litre at first appearance, repeating after 10 days. Maydis leaf blight shows smaller tan lesions with brown borders and is managed the same way.
+      - |
+        Maize nutrient deficiencies. Nitrogen deficiency: yellowing that starts at the tip of lower leaves and runs down the midrib in a V shape; give 120 to 150 kg N per hectare in three splits (at sowing, knee-high stage and tasselling). Zinc deficiency: broad white or pale yellow bands on both sides of the midrib at the base of young leaves ("white bud"); apply zinc sulphate at 25 kg per hectare at sowing or spray 0.5% zinc sulphate. The most critical irrigations are at knee-high, tasselling and silking; water stress at silking cuts grain set the most.
