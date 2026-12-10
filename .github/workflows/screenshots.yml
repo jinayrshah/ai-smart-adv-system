@@ -4,6 +4,8 @@ on:
   push:
     branches: [claude/project-thread-zuj1p9]
     paths: [scripts/take-screenshots.mjs, .github/workflows/screenshots.yml]
+permissions:
+  contents: write
 jobs:
   shots:
     runs-on: ubuntu-latest
@@ -11,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: mkdir -p docs/screenshots && npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: node scripts/take-screenshots.mjs
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with: { name: screenshots, path: docs/screenshots }
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git commit -m "Update README screenshots" && git push || echo "no change"
