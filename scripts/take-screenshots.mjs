@@ -7,7 +7,7 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 2 });
 const lang = process.env.UI_LANG || '';
 const shot = (name) => page.screenshot({ path: `docs/screenshots/${lang ? `${lang}-` : ''}${name}.png` });
-if (lang) await page.addInitScript((l) => localStorage.setItem('i18nextLng', l), lang);
+if (lang) await page.addInitScript((l) => localStorage.setItem('selectedLanguage', l), lang);
 
 await page.goto(base, { waitUntil: 'networkidle' });
 await page.getByRole('button', { name: /sample farm|नमूना खेत/i }).first().click();
