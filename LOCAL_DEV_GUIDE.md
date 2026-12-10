@@ -11,8 +11,7 @@ Keep this file handy to quickly launch and test the application without searchin
 | **Web UI (Frontend App)** | **[http://localhost:3000](http://localhost:3000)** | Full Web Application (Vite + React + Express proxy) |
 | **FastAPI Backend Root** | **[http://localhost:8000](http://localhost:8000)** | Backend API root / health check |
 | **Data Layer Health & Ops** | **[http://localhost:8000/api/health/data](http://localhost:8000/api/health/data)** | Live pipeline job statuses, age, and 400 MB storage telemetry |
-| **Master Project Details** | **[`PROJECT_DETAILS.md`](file:///Users/jinayshah/Downloads/smart%20adv%20system%20repo/AI-Smart-Agriculture-System/PROJECT_DETAILS.md)** | Complete technical blueprint & architecture specification |
-| **Market Coverage Reference** | **[`MARKET_COVERAGE.md`](file:///Users/jinayshah/Downloads/smart%20adv%20system%20repo/AI-Smart-Agriculture-System/MARKET_COVERAGE.md)** | Verified directory of working crops, states & mandis with multi-report history |
+| **Market Coverage Reference** | **[`docs/data-layer/MARKET_COVERAGE.md`](docs/data-layer/MARKET_COVERAGE.md)** | Verified directory of working crops, states & mandis with multi-report history |
 | **Interactive API Docs (Swagger)** | **[http://localhost:8000/docs](http://localhost:8000/docs)** | Test all endpoints directly in the browser |
 | **API Reference (ReDoc)** | **[http://localhost:8000/redoc](http://localhost:8000/redoc)** | Clean technical schema documentation |
 

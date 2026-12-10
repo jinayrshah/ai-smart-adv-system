@@ -1,0 +1,16 @@
+name: screenshots
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-zuj1p9]
+    paths: [scripts/take-screenshots.mjs, .github/workflows/screenshots.yml]
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: mkdir -p docs/screenshots && npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node scripts/take-screenshots.mjs
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: screenshots, path: docs/screenshots }
