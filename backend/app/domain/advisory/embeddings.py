@@ -21,7 +21,7 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from app.core.gemini import embed_text, l2_normalize
+from app.core.llm import embed_text, l2_normalize
 
 logger = logging.getLogger(__name__)
 

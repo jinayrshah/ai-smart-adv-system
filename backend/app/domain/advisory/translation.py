@@ -38,7 +38,7 @@ def llm_translate(text: str, src: str, tgt: str) -> str | None:
     """Translate with the LLM; None when no model answers or a number changed."""
     if src == tgt or not text.strip():
         return text
-    from app.core.gemini import generate_text  # imported here: tests patch it
+    from app.core.llm import generate_text  # imported here: tests patch it
 
     system = (
         f"You translate farm advice from {LANGUAGE_NAMES.get(src, src)} to {LANGUAGE_NAMES.get(tgt, tgt)} "

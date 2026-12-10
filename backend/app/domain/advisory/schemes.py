@@ -9,7 +9,7 @@ semantic search via RAG (doc_type='govt_scheme'), and grounded Q&A answering.
 import logging
 from typing import Any
 
-from app.core.gemini import generate_text
+from app.core.llm import generate_text
 from app.domain.advisory.retrieve import retrieve
 from app.domain.advisory.translation import translate_from_english
 from app.schemas.advisory import AdvisorySource, GovernmentScheme, SchemeAskResponse

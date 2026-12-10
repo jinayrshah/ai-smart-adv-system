@@ -396,7 +396,7 @@ Use "low" unless the symptoms are textbook-clear. Never invent a disease for a h
 def _gemini_vision_diagnosis(image_bytes: bytes, crop: str | None) -> DiseaseCheckResponse | None:
     """Fallback when no trained model is installed: Gemini looks at the photo. Never 'high' confidence."""
     import base64
-    from app.core.gemini import generate_text
+    from app.core.llm import generate_text
 
     hint = f" of a {crop} plant" if crop else ""
     text, model = generate_text(

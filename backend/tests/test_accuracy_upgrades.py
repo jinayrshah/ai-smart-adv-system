@@ -225,21 +225,21 @@ def test_query_length_is_capped():
 def test_translation_uses_llm_and_keeps_numbers():
     from app.domain.advisory import translation
 
-    with patch("app.core.gemini.generate_text", return_value=("अभी 50 मिमी सिंचाई करें।", "m")):
+    with patch("app.core.llm.generate_text", return_value=("अभी 50 मिमी सिंचाई करें।", "m")):
         assert translation.translate_from_english("Irrigate 50 mm now.", "hi") == "अभी 50 मिमी सिंचाई करें।"
 
 
 def test_translation_with_changed_number_keeps_english():
     from app.domain.advisory import translation
 
-    with patch("app.core.gemini.generate_text", return_value=("अभी 60 मिमी सिंचाई करें।", "m")):
+    with patch("app.core.llm.generate_text", return_value=("अभी 60 मिमी सिंचाई करें।", "m")):
         assert translation.translate_from_english("Irrigate 50 mm now.", "hi") == "Irrigate 50 mm now."
 
 
 def test_translation_without_model_returns_original():
     from app.domain.advisory import translation
 
-    with patch("app.core.gemini.generate_text", return_value=("", None)):
+    with patch("app.core.llm.generate_text", return_value=("", None)):
         assert translation.translate_from_english("Irrigate now.", "gu") == "Irrigate now."
 
 

@@ -1,7 +1,7 @@
 """Groq is tried before Gemini; a bad key or retired model falls through to the next one."""
 import httpx
 
-import app.core.gemini as gem
+import app.core.llm as gem
 from app.core.config import get_settings
 
 
@@ -57,7 +57,7 @@ def test_fallback_does_not_quote_rice_passage_for_cotton():
 
 
 def test_groq_discovers_live_model_when_configured_ones_are_retired(monkeypatch):
-    import app.core.gemini as g
+    import app.core.llm as g
     s = get_settings()
     monkeypatch.setattr(s, "GROQ_API_KEY", "")
     monkeypatch.setattr(s, "GROQ_API_KEYS", "k1")

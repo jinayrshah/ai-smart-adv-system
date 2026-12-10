@@ -72,7 +72,7 @@ def _detector_with_stub(probs, classes):
 
 def test_no_model_gives_no_diagnosis(monkeypatch):
     """Without a trained model (and no Gemini) the API must not invent a disease (README §9: no fake data)."""
-    import app.core.gemini as gem
+    import app.core.llm as gem
     monkeypatch.setattr(gem, "generate_text", lambda *a, **k: ("", None))
     det = DiseaseDetector(model_path="/nonexistent/model.keras")
     assert det.available is False
@@ -190,7 +190,7 @@ def test_temperature_fit_reduces_overconfidence():
 def test_vision_fallback_is_capped_and_labelled(monkeypatch):
     """No trained model: Gemini vision answers, but never with 'high' confidence and always status='vision'."""
     import json as _json
-    import app.core.gemini as gem
+    import app.core.llm as gem
     reply = {"is_plant_leaf": True, "crop": "Tomato", "healthy": False, "disease": "Tomato Early Blight",
              "scientific_name": "Alternaria solani", "certainty": "high", "symptoms_seen": "target-board spots"}
     monkeypatch.setattr(gem, "generate_text", lambda *a, **k: (_json.dumps(reply), "stub-model"))
