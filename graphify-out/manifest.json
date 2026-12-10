@@ -48,9 +48,9 @@
     "semantic_hash": "1981723ef981fb485a321bb7f0708e5b"
   },
   "backend/app/api/routes/advisory.py": {
-    "mtime": 1796898653.745231,
-    "seen": 1796899019.5196505,
-    "ast_hash": "c99d835b34c0cda8a7931c2bbb354bf7",
+    "mtime": 1796901771.1872587,
+    "seen": 1796901914.1419535,
+    "ast_hash": "ecaf838ef15f8953e4404feeeb908b25",
     "semantic_hash": ""
   },
   "backend/app/api/routes/context.py": {
@@ -444,10 +444,10 @@
     "semantic_hash": "eb2be2ad1c685cf67d0a0734d715c794"
   },
   "backend/app/domain/advisory/soil_suitability_engine.py": {
-    "mtime": 1794853347.4283824,
-    "seen": 1796888825.3600504,
-    "ast_hash": "0242c39e4f7e0ace626b6487bd5be38e",
-    "semantic_hash": "0242c39e4f7e0ace626b6487bd5be38e"
+    "mtime": 1796901654.0480826,
+    "seen": 1796901914.1436296,
+    "ast_hash": "a9e75c5e06f092c12eb917b50fde17a6",
+    "semantic_hash": ""
   },
   "backend/app/domain/advisory/translation.py": {
     "mtime": 1796818588.1590366,
@@ -474,9 +474,9 @@
     "semantic_hash": "b71582cf0f4234ff7888ba6dae531eb5"
   },
   "backend/app/schemas/advisory.py": {
-    "mtime": 1795797611.9391177,
-    "seen": 1796888825.360064,
-    "ast_hash": "80a1d53d4b9c508f0b59b2008b89cf78",
+    "mtime": 1796901748.41116,
+    "seen": 1796901914.1437192,
+    "ast_hash": "7a0a78b5a02b8009731d403281261cac",
     "semantic_hash": ""
   },
   "backend/app/schemas/calculators.py": {
@@ -696,10 +696,10 @@
     "semantic_hash": ""
   },
   "backend/tests/test_advisory_engines.py": {
-    "mtime": 1794853347.4303322,
-    "seen": 1796888825.3601716,
-    "ast_hash": "4365bfc158e42b3dcf255b239ad6c511",
-    "semantic_hash": "4365bfc158e42b3dcf255b239ad6c511"
+    "mtime": 1796901663.6764462,
+    "seen": 1796901914.1446333,
+    "ast_hash": "0c820a4e75e800e8735dd12147426fdf",
+    "semantic_hash": ""
   },
   "backend/tests/test_agro_metrics.py": {
     "mtime": 1794853347.4303322,
@@ -762,9 +762,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_golden_questions.py": {
-    "mtime": 1795797219.6367128,
-    "seen": 1796888825.3602028,
-    "ast_hash": "8d138164f2c185de5558369d5678f647",
+    "mtime": 1796901654.0487378,
+    "seen": 1796901914.1449277,
+    "ast_hash": "cf8dcc7709437e5b5e5ed1bf3918dbc3",
     "semantic_hash": ""
   },
   "backend/tests/test_grid.py": {
@@ -786,9 +786,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_phase7_hardening.py": {
-    "mtime": 1795797219.6367128,
-    "seen": 1796888825.360213,
-    "ast_hash": "353f9fea488a23cb7318ec8aeeea1db0",
+    "mtime": 1796901663.6744287,
+    "seen": 1796901914.1450028,
+    "ast_hash": "60d4f054d1463a5e4d5555db54b54dbd",
     "semantic_hash": ""
   },
   "backend/tests/test_rag_pipeline.py": {
@@ -1044,9 +1044,9 @@
     "semantic_hash": ""
   },
   "src/lib/api/advisory.ts": {
-    "mtime": 1796898683.4812598,
-    "seen": 1796899019.52343,
-    "ast_hash": "22238b1cebd19be0fec94b250d92132d",
+    "mtime": 1796901784.7183387,
+    "seen": 1796901914.1461267,
+    "ast_hash": "e82a40b08292f6e89228c1d059cdbcae",
     "semantic_hash": ""
   },
   "src/lib/api/calculators.ts": {
@@ -1350,9 +1350,9 @@
     "semantic_hash": ""
   },
   "src/components/home/TodayView.tsx": {
-    "mtime": 1796453037.0106647,
-    "seen": 1796888825.3602948,
-    "ast_hash": "855a204e4c18b40278cbe7853e1d3901",
+    "mtime": 1796901788.1061661,
+    "seen": 1796901914.1455934,
+    "ast_hash": "97db66ac5ebd5140ce32fcc8fa7f27c0",
     "semantic_hash": ""
   },
   "supabase/migrations/20261101000000_app_users.sql": {
@@ -1635,6 +1635,18 @@
     "mtime": 1796898982.9454103,
     "seen": 1796899019.523551,
     "ast_hash": "88102cca8708fbb6fa1b9440c7ddf18c",
+    "semantic_hash": ""
+  },
+  "backend/app/domain/advisory/alerts.py": {
+    "mtime": 1796901900.3908966,
+    "seen": 1796901914.1432927,
+    "ast_hash": "332d2cb66b17c697f0f87468c155841b",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_alerts.py": {
+    "mtime": 1796901760.9983497,
+    "seen": 1796901914.144673,
+    "ast_hash": "96c106e2ee5b8919b06358fcd773b84e",
     "semantic_hash": ""
   },
   "package-lock.json": {

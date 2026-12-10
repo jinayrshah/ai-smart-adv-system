@@ -99,6 +99,19 @@ export interface AgronomyDiagnosticResponse {
   /** null when no temperature reading exists for the farm's grid */
   climate: ClimateVerdict | null;
   irrigation_events_logged?: number;
+  /** Weather, pest-weather and price alerts for this farm, most severe first (max 3). */
+  alerts?: FarmAlert[];
+}
+
+export interface FarmAlert {
+  code: string;
+  kind: 'weather' | 'pest' | 'price';
+  severity: 'danger' | 'warn' | 'info';
+  title: string;
+  message: string;
+  params?: Record<string, string | number>;
+  date?: string | null;
+  source: string;
 }
 
 export interface IrrigationEvent {

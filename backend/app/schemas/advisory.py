@@ -4,6 +4,7 @@ Architecture_Advisory.md §7, §8, §9, §9b.
 """
 
 from typing import Any, Literal
+from app.domain.advisory.alerts import FarmAlert
 from pydantic import BaseModel, Field
 
 
@@ -140,6 +141,7 @@ class AgronomyDiagnosticResponse(BaseModel):
     soil_flags: list[SoilFlag]
     climate: ClimateVerdict | None = None
     irrigation_events_logged: int = 0
+    alerts: list[FarmAlert] = []
 
 
 class AdvisorySource(BaseModel):

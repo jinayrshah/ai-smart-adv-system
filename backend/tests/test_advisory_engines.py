@@ -153,7 +153,7 @@ def test_soil_suitability_compliant_returns_empty_list():
     flags = check_soil_suitability(
         crop="Wheat",
         soil_type="Loamy (दोमट)",
-        soil_npk={"n": 200.0, "p": 20.0, "k": 180.0, "ph": 6.8},
+        soil_npk={"n": 320.0, "p": 20.0, "k": 180.0, "ph": 6.8},
     )
     assert flags == []
 

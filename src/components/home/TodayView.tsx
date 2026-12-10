@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, Droplets, MessageCircle, Pencil, RefreshCw } from 'lucide-react';
+import { ArrowRight, Bug, CloudRain, Droplets, MessageCircle, Pencil, RefreshCw, Snowflake, Thermometer, TrendingDown, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { HowWeKnow } from '../common/HowWeKnow';
@@ -8,7 +8,7 @@ import type { FarmerProfileView } from '../../lib/farmerProfile';
 import { formatIsoDate } from '../../lib/farmerProfile';
 import {
   fetchAgrometBulletin, fetchCropStages, fetchFarmDiagnostic, type AgrometBulletin,
-  type AgronomyDiagnosticResponse, type CropStageNorm,
+  type AgronomyDiagnosticResponse, type CropStageNorm, type FarmAlert,
 } from '../../lib/api/advisory';
 import { fetchWeatherSummary, type WeatherSummaryResponse } from '../../lib/api/weather';
 import { fetchLatestPrices, type LatestPriceRecord } from '../../services/marketApi';
@@ -122,6 +122,47 @@ interface Props {
   onOpen: (tab: 'priceTrends' | 'weather') => void;
 }
 
+const ALERT_TONE: Record<FarmAlert['severity'], string> = {
+  danger: 'bg-bad-bg text-bad',
+  warn: 'bg-warn-bg text-warn',
+  info: 'bg-sky text-sky-ink',
+};
+
+function alertIcon(a: FarmAlert) {
+  if (a.kind === 'pest') return Bug;
+  if (a.kind === 'price') return a.code === 'priceDown' ? TrendingDown : TrendingUp;
+  if (a.code === 'heat') return Thermometer;
+  if (a.code === 'frost') return Snowflake;
+  return CloudRain;
+}
+
+/** Up to three alerts at the top of Today, most severe first. */
+function AlertList({ alerts, onAsk }: { alerts: FarmAlert[]; onAsk: (q?: string) => void }) {
+  const { t } = useTranslation();
+  return (
+    <section aria-label={t('today.alerts', 'Alerts')} className="space-y-2">
+      {alerts.map((a) => {
+        const Icon = alertIcon(a);
+        return (
+          <div key={a.code} role={a.severity === 'danger' ? 'alert' : undefined} className={`rounded-2xl px-4 py-3 sm:px-5 flex gap-3 ${ALERT_TONE[a.severity]}`}>
+            <Icon size={22} className="shrink-0 mt-0.5" aria-hidden />
+            <div className="min-w-0">
+              <p className="font-semibold">{t(`alert.${a.code}.title`, { ...a.params, defaultValue: a.title })}</p>
+              <p className="mt-0.5 text-ink">{t(`alert.${a.code}.message`, { ...a.params, defaultValue: a.message })}</p>
+              <p className="mt-1 text-sm opacity-80 flex flex-wrap gap-x-3">
+                <span>{a.source}</span>
+                {a.kind !== 'price' && (
+                  <button onClick={() => onAsk(t('today.alertQuestion', { alert: t(`alert.${a.code}.title`, { ...a.params, defaultValue: a.title }), defaultValue: '{{alert}}: what should I do on my farm this week?' }))} className="underline underline-offset-4 font-medium">{t('today.askMore', 'Ask what to do')}</button>
+                )}
+              </p>
+            </div>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
+
 export const TodayView: React.FC<Props> = ({ farmView, onAsk, onEditFarm, onOpen }) => {
   const { t } = useTranslation();
   const farm = farmView.farm!;
@@ -199,6 +240,8 @@ export const TodayView: React.FC<Props> = ({ farmView, onAsk, onEditFarm, onOpen
           />
         </section>
       )}
+
+      {!!d?.alerts?.length && <AlertList alerts={d.alerts} onAsk={onAsk} />}
 
       <form
         data-coach="ask"
