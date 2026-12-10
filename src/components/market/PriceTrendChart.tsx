@@ -35,7 +35,7 @@ function Tip({ active, payload }: any) {
         <p className="text-ink">{t("mk.noReportDay")}</p>
       ) : (
         <>
-          <p className="text-ink font-semibold">{t("mk.perQtl", { p: inr(p.modal) })} <span className="font-normal text-ink-soft">({inr(p.modal / 100)}/kg)</span></p>
+          <p className="text-ink font-semibold">{t("mk.perQtl", { p: inr(p.modal) })} <span className="font-normal text-ink-soft">({inr(p.modal / 100)}{t("mkHeader.perKg")})</span></p>
           {p.min != null && p.max != null && <p className="text-ink-soft">{t("mk.lowHigh", { lo: inr(p.min), hi: inr(p.max) })}</p>}
         </>
       )}
@@ -108,7 +108,7 @@ export const PriceTrendChart: React.FC<PriceTrendChartProps> = ({ points, rangeD
           {isThin && <p className="mb-3 text-ink-soft">{t("mk.thin", { n: reports.length })}</p>}
           <table className="w-full text-left num">
             <thead className="text-sm text-ink-soft">
-              <tr><th className="py-2 pr-4 font-medium">{t("mk.date")}</th><th className="py-2 pr-4 font-medium text-right">{t("mk.modalQtl")}</th><th className="py-2 pr-4 font-medium text-right">₹/kg</th><th className="py-2 font-medium text-right">{t("mk.range")} ₹/qtl</th></tr>
+              <tr><th className="py-2 pr-4 font-medium">{t("mk.date")}</th><th className="py-2 pr-4 font-medium text-right">{t("mk.modalQtl")}</th><th className="py-2 pr-4 font-medium text-right">{t("mkInsight.rsKg")}</th><th className="py-2 font-medium text-right">{t("mk.range")} {t("mkInsight.rsQtl")}</th></tr>
             </thead>
             <tbody>
               {reports.slice().reverse().map((p) => (

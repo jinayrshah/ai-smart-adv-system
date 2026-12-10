@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Check, Crosshair, Loader2, MapPin, Search, Sparkles, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { cropLabel, stateLabel } from '../../i18n/labels';
 import { submitOnboarding, type OnboardingPayload, type OnboardingResult } from '../../lib/api/farmer';
 import { searchWeatherLocations, type LocationSearchResult } from '../../lib/api/weather';
 import { fetchCropSuitability, fetchSoilEstimate, type CropSuitabilityRow, type SoilEstimate, type SuitabilityVerdict } from '../../lib/api/advisory';
@@ -42,6 +43,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
   isOpen, onClose, onComplete, initialFarmerId, initialName = '', initialFarmView, initialProfile, required = false,
 }) => {
   const { t, i18n } = useTranslation();
+  const soilLabel = (s: string) => t(`soilTypes.${s.split(' (')[0].toLowerCase().replace(/ /g, '_')}`, { defaultValue: s });
   const farm0 = initialFarmView?.farm;
   const crop0 = initialFarmView?.crop;
 
@@ -84,7 +86,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
     setState(farm0?.state || '');
     setDistrict(farm0?.district || '');
     setLoc(farm0?.lat != null && farm0?.lon != null
-      ? { lat: farm0.lat, lon: farm0.lon, label: [farm0.district, farm0.state].filter(Boolean).join(', ') || 'Saved location', source: 'village' }
+      ? { lat: farm0.lat, lon: farm0.lon, label: [farm0.district, farm0.state].filter(Boolean).join(', ') || t('onboard.savedLoc'), source: 'village' }
       : null);
     setCrop(crop0?.name || '');
     setVariety(crop0?.variety || '');
@@ -104,12 +106,12 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
     if (!isOpen || !loc) { setFit(null); return; }
     let live = true;
     setFitState('loading');
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       fetchCropSuitability({ lat: loc.lat, lon: loc.lon, soilType: soilType || undefined, soilPh: npk.ph === '' ? undefined : Number(npk.ph), irrigation: irrigation || undefined, season })
-        .then((r) => { if (!live) return; setFit(r.crops); setFitNote(r.climate_normals ? `Based on ${r.climate_normals.period} climate normals for your location.` : 'Climate normals for this location are not available yet, so only soil and season were checked.'); setFitState('idle'); })
+        .then((r) => { if (!live) return; setFit(r.crops); setFitNote(r.climate_normals ? t('onboard.normalsBased', { period: r.climate_normals.period }) : t('onboard.normalsMissing')); setFitState('idle'); })
         .catch(() => { if (live) { setFit(null); setFitState('error'); } });
     }, 300);
-    return () => { live = false; clearTimeout(t); };
+    return () => { live = false; clearTimeout(timer); };
   }, [isOpen, loc?.lat, loc?.lon, soilType, irrigation, season, npk.ph]);
 
   useEffect(() => {
@@ -123,6 +125,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
   if (!isOpen) return null;
   const fitOf = (c: string) => fit?.find((r) => r.crop === c);
   const chosenFit = crop ? fitOf(crop) : undefined;
+  const cropName = crop ? cropLabel(t, crop) : '';
   const seasonCrops = new Set((fit || []).map((r) => r.crop));
 
   const pickDistrict = (d: string) => {
@@ -157,18 +160,18 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
 
   const useGps = () => {
     setLocError(null);
-    if (!navigator.geolocation) return setLocError('This device cannot share its location. Search your village instead.');
+    if (!navigator.geolocation) return setLocError(t('onboard.noGeo'));
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (p) => {
-        setLoc({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), label: 'Your current location', source: 'gps' });
+        setLoc({ lat: +p.coords.latitude.toFixed(5), lon: +p.coords.longitude.toFixed(5), label: t('onboard.currentLoc'), source: 'gps' });
         setLocating(false);
       },
       (err) => {
         setLocating(false);
         setLocError(err.code === err.PERMISSION_DENIED
-          ? 'Location permission was denied. Search your village or pick your district instead.'
-          : 'Could not get your location. Search your village or pick your district instead.');
+          ? t('onboard.locDenied')
+          : t('onboard.locFailed'));
       },
       { enableHighAccuracy: true, timeout: 15000 },
     );
@@ -263,7 +266,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
             </ol>
           </div>
           {!required && (
-            <button type="button" onClick={onClose} aria-label="Close" className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-ink-soft hover:bg-ash">
+            <button type="button" onClick={onClose} aria-label={t('onboard.close')} className="w-11 h-11 -mr-2 rounded-full flex items-center justify-center text-ink-soft hover:bg-ash">
               <X size={20} />
             </button>
           )}
@@ -283,11 +286,11 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
             <h3 className="text-lg font-semibold text-ink">{t('setup.you', 'You')}</h3>
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="f-name" className={label}>Your name</label>
+                <label htmlFor="f-name" className={label}>{t('onboard.yourName')}</label>
                 <input id="f-name" className={field} value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
               </div>
               <div>
-                <label htmlFor="f-farm" className={label}>Farm name <span className="text-ink-muted font-normal">(optional)</span></label>
+                <label htmlFor="f-farm" className={label}>{t('onboard.farmName')} <span className="text-ink-muted font-normal">{t('onboard.optional')}</span></label>
                 <input id="f-farm" className={field} value={farmName} onChange={(e) => setFarmName(e.target.value)} />
               </div>
             </div>
@@ -303,17 +306,17 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
                   <p className="text-sm text-ink-soft num">{loc.lat.toFixed(4)}, {loc.lon.toFixed(4)}{loc.source === 'district' ? ' · approximate' : ''}</p>
                 </div>
               ) : (
-                <p className="text-ink-soft">No location set yet.</p>
+                <p className="text-ink-soft">{t('onboard.noLoc')}</p>
               )}
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2">
               <div className="flex-1 flex gap-2">
-                <label htmlFor="f-q" className="sr-only">Search village or town</label>
+                <label htmlFor="f-q" className="sr-only">{t('onboard.searchPlace')}</label>
                 <input
                   id="f-q"
                   className={field}
-                  placeholder="Search village or town"
+                  placeholder={t('onboard.searchPlace')}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); search(e); } }}
@@ -321,19 +324,19 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
                 <button type="button" onClick={search} disabled={query.trim().length < 2 || searching}
                   className="h-12 px-4 rounded-xl bg-ash text-ink font-medium hover:bg-tint disabled:opacity-50 flex items-center gap-2">
                   {searching ? <Loader2 size={18} className="animate-spin" /> : <Search size={18} />}
-                  <span className="sr-only sm:not-sr-only">Search</span>
+                  <span className="sr-only sm:not-sr-only">{t('onboard.search')}</span>
                 </button>
               </div>
               <button type="button" onClick={useGps} disabled={locating}
                 className="h-12 px-4 rounded-xl border border-line text-ink font-medium hover:bg-ash flex items-center justify-center gap-2">
                 {locating ? <Loader2 size={18} className="animate-spin" /> : <Crosshair size={18} />}
-                I’m at the field
+                {t('onboard.atField')}
               </button>
             </div>
             {locError && <p role="alert" className="text-sm text-bad">{locError}</p>}
             {results && (
               <ul className="rounded-xl border border-line divide-y divide-line overflow-hidden">
-                {results.length === 0 && <li className="px-4 py-3 text-ink-soft">No places found. Try a nearby town, or pick your district below.</li>}
+                {results.length === 0 && <li className="px-4 py-3 text-ink-soft">{t('onboard.noPlaces')}</li>}
                 {results.map((r, i) => (
                   <li key={`${r.lat}-${r.lon}-${i}`}>
                     <button type="button" onClick={() => pickResult(r)} className="w-full text-left px-4 py-3 hover:bg-ground">
@@ -347,19 +350,19 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="f-state" className={label}>State</label>
+                <label htmlFor="f-state" className={label}>{t('onboard.state')}</label>
                 <select id="f-state" className={field} value={state} onChange={(e) => { setState(e.target.value); setDistrict(''); }}>
-                  <option value="">Choose state</option>
-                  {INDIA_GEO.map((s) => <option key={s.name}>{s.name}</option>)}
+                  <option value="">{t('onboard.chooseState')}</option>
+                  {INDIA_GEO.map((s) => <option key={s.name} value={s.name}>{stateLabel(t, s.name)}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="f-district" className={label}>District</label>
+                <label htmlFor="f-district" className={label}>{t('onboard.district')}</label>
                 {districts.length > 0 && !districts.some((d) => d.name === district) && district ? (
                   <input id="f-district" className={field} value={district} onChange={(e) => setDistrict(e.target.value)} />
                 ) : (
                   <select id="f-district" className={field} value={district} onChange={(e) => pickDistrict(e.target.value)} disabled={!state}>
-                    <option value="">{state ? 'Choose district' : 'Choose state first'}</option>
+                    <option value="">{state ? t('onboard.chooseDistrict') : t('onboard.stateFirst')}</option>
                     {districts.map((d) => <option key={d.name}>{d.name}</option>)}
                   </select>
                 )}
@@ -368,23 +371,23 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
           </section>
 
           <section className="space-y-4" hidden={step !== 2}>
-            <h3 className="text-lg font-semibold text-ink">Soil and water <span className="text-ink-muted font-normal text-base">(optional, improves advice)</span></h3>
+            <h3 className="text-lg font-semibold text-ink">{t('setup.stepSoil', 'Soil and water')} <span className="text-ink-muted font-normal text-base">{t('onboard.optionalImproves')}</span></h3>
             <div className="grid sm:grid-cols-3 gap-4">
               <div>
-                <label htmlFor="f-size" className={label}>Field size (acres)</label>
+                <label htmlFor="f-size" className={label}>{t('onboard.fieldSize')}</label>
                 <input id="f-size" type="number" min="0" step="0.1" inputMode="decimal" className={`${field} num`} value={fieldSize} onChange={(e) => setFieldSize(e.target.value)} />
               </div>
               <div>
-                <label htmlFor="f-soil" className={label}>Soil type</label>
+                <label htmlFor="f-soil" className={label}>{t('onboard.soilType')}</label>
                 <select id="f-soil" className={field} value={soilType} onChange={(e) => setSoilType(e.target.value)}>
-                  <option value="">Not sure</option>
-                  {[...new Set([soilType, ...SOIL_TYPES].filter(Boolean))].map((s) => <option key={s}>{s}</option>)}
+                  <option value="">{t('onboard.notSure')}</option>
+                  {[...new Set([soilType, ...SOIL_TYPES].filter(Boolean))].map((s) => <option key={s} value={s}>{soilLabel(s)}</option>)}
                 </select>
               </div>
               <div>
-                <label htmlFor="f-irr" className={label}>Irrigation</label>
+                <label htmlFor="f-irr" className={label}>{t('onboard.irrigation')}</label>
                 <select id="f-irr" className={field} value={irrigation} onChange={(e) => setIrrigation(e.target.value)}>
-                  <option value="">Not sure</option>
+                  <option value="">{t('onboard.notSure')}</option>
                   {IRRIGATION.map((o) => <option key={o.v} value={o.v}>{t(o.l)}</option>)}
                 </select>
               </div>
@@ -392,19 +395,19 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
             {soilEst && (
               <div className="rounded-xl bg-ground px-4 py-3 text-sm">
                 <p className="text-ink">
-                  <span className="font-medium">Soil map estimate for this field:</span> {soilEst.texture_class.toLowerCase()},
-                  pH {soilEst.ph}, clay {soilEst.clay_pct}% · sand {soilEst.sand_pct}%.
+                  <span className="font-medium">{t('onboard.soilEst')}</span>{' '}
+                  {t('onboard.soilEstBody', { texture: soilEst.texture_class.toLowerCase(), ph: soilEst.ph, clay: soilEst.clay_pct, sand: soilEst.sand_pct })}
                   {soilEst.suggested_soil_type && soilType !== soilEst.suggested_soil_type && (
                     <button type="button" onClick={() => setSoilType(soilEst.suggested_soil_type!)} className="ml-1 text-brand font-medium underline underline-offset-4">
-                      Use {soilEst.suggested_soil_type.split(' (')[0].toLowerCase()}
+                      {t('onboard.useSoil', { soil: soilLabel(soilEst.suggested_soil_type).split(' (')[0] })}
                     </button>
                   )}
                 </p>
-                <p className="mt-1 text-ink-muted">Modelled estimate ({soilEst.source}). A Soil Health Card test is more accurate; its pH below overrides this.</p>
+                <p className="mt-1 text-ink-muted">{t('onboard.modelled', { source: soilEst.source })}</p>
               </div>
             )}
             <fieldset>
-              <legend className={label}>Soil Health Card values</legend>
+              <legend className={label}>{t('onboard.shc')}</legend>
               <div className="grid grid-cols-4 gap-2">
                 {([['n', 'N kg/ha'], ['p', 'P kg/ha'], ['k', 'K kg/ha'], ['ph', 'pH']] as const).map(([k, l]) => (
                   <div key={k}>
@@ -419,8 +422,8 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
 
           <section className="space-y-4" hidden={step !== 1}>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
-              <h3 className="text-lg font-semibold text-ink">Crop this season</h3>
-              <div role="radiogroup" aria-label="Season" className="inline-flex rounded-full bg-ash p-1">
+              <h3 className="text-lg font-semibold text-ink">{t('onboard.cropSeason')}</h3>
+              <div role="radiogroup" aria-label={t('onboard.season')} className="inline-flex rounded-full bg-ash p-1">
                 {SEASONS.map((x) => (
                   <button key={x.v} type="button" role="radio" aria-checked={season === x.v} onClick={() => setSeason(x.v)}
                     className={`h-9 px-3 rounded-full text-sm ${season === x.v ? 'bg-surface text-ink font-semibold' : 'text-ink-soft'}`}>
@@ -430,12 +433,12 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
               </div>
             </div>
             <p className="text-sm text-ink-soft">
-              {!loc ? 'Set the field location above to see which crops suit it.'
-                : fitState === 'loading' ? 'Checking which crops suit this field…'
-                : fitState === 'error' ? 'Could not check crop suitability right now; you can still choose a crop.'
+              {!loc ? t('onboard.fitNeedLoc')
+                : fitState === 'loading' ? t('onboard.fitLoading')
+                : fitState === 'error' ? t('onboard.fitError')
                 : fitNote}
             </p>
-            <div role="radiogroup" aria-label="Crop" className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <div role="radiogroup" aria-label={t('onboard.crop')} className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {CROPS.map((c) => {
                 const f = fitOf(c);
                 const offSeason = !!fit && !seasonCrops.has(c);
@@ -455,38 +458,38 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
             {crop && fit && (chosenFit ? chosenFit.verdict !== 'suitable' : true) && (
               <div role="status" className={`rounded-xl px-4 py-3 ${chosenFit?.verdict === 'unsuitable' || !chosenFit ? 'bg-bad-bg' : 'bg-warn-bg'}`}>
                 <p className={`font-semibold ${chosenFit?.verdict === 'unsuitable' || !chosenFit ? 'text-bad' : 'text-warn'}`}>
-                  {!chosenFit ? `${crop} is not normally sown in this season.`
-                    : chosenFit.verdict === 'unknown' ? `Not enough data to judge ${crop} here.`
-                    : chosenFit.verdict === 'unsuitable' ? `${crop} is not recommended for this field.` : `${crop} can grow here, with care.`}
+                  {!chosenFit ? t('onboard.fitOffSeason', { crop: cropName })
+                    : chosenFit.verdict === 'unknown' ? t('onboard.fitUnknown', { crop: cropName })
+                    : chosenFit.verdict === 'unsuitable' ? t('onboard.fitBad', { crop: cropName }) : t('onboard.fitCare', { crop: cropName })}
                 </p>
                 {chosenFit && (
                   <ul className="mt-1 text-sm text-ink space-y-0.5">
                     {chosenFit.checks.filter((k) => k.verdict !== 'suitable').map((k) => <li key={k.factor}>{k.detail}</li>)}
                   </ul>
                 )}
-                <p className="mt-1 text-sm text-ink-soft">You can still save it; advice will be tailored to your choice.</p>
+                <p className="mt-1 text-sm text-ink-soft">{t('onboard.stillSave')}</p>
               </div>
             )}
             {crop && chosenFit?.verdict === 'suitable' && (
-              <p className="text-sm text-good">{crop} suits this field: {chosenFit.checks.map((k) => k.detail).join(' ')}</p>
+              <p className="text-sm text-good">{t('onboard.suits', { crop: cropName })} {chosenFit.checks.map((k) => k.detail).join(' ')}</p>
             )}
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="f-variety" className={label}>Variety <span className="text-ink-muted font-normal">(optional)</span></label>
-                <input id="f-variety" className={field} value={variety} onChange={(e) => setVariety(e.target.value)} placeholder="e.g. HD-2967" />
+                <label htmlFor="f-variety" className={label}>{t('onboard.variety')} <span className="text-ink-muted font-normal">{t('onboard.optional')}</span></label>
+                <input id="f-variety" className={field} value={variety} onChange={(e) => setVariety(e.target.value)} placeholder={t('onboard.varietyPh')} />
               </div>
             </div>
             <div>
-              <label htmlFor="f-sown" className={label}>Sowing date</label>
+              <label htmlFor="f-sown" className={label}>{t('onboard.sowingDate')}</label>
               <div className="flex flex-col sm:flex-row gap-3 sm:items-center">
                 <input id="f-sown" type="date" max={today} className={`${field} sm:max-w-xs num`} value={sowingDate}
                   onChange={(e) => setSowingDate(e.target.value)} disabled={!sown} />
                 <label className="inline-flex items-center gap-2 text-ink">
                   <input type="checkbox" className="w-5 h-5 accent-[var(--color-brand)]" checked={!sown} onChange={(e) => setSown(!e.target.checked)} />
-                  Not sown yet
+                  {t('onboard.notSown')}
                 </label>
               </div>
-              <p className="mt-1.5 text-sm text-ink-muted">Used to work out the crop stage. We never guess it.</p>
+              <p className="mt-1.5 text-sm text-ink-muted">{t('onboard.sowingWhy')}</p>
             </div>
           </section>
 

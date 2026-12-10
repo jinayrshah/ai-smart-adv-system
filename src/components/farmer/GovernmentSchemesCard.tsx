@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Landmark,
   Search,
@@ -26,6 +27,7 @@ const CATEGORY_LABELS: Record<string, string> = {
 };
 
 export const GovernmentSchemesCard: React.FC = () => {
+  const { t } = useTranslation();
   const [schemes, setSchemes] = useState<GovernmentScheme[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -70,14 +72,14 @@ export const GovernmentSchemesCard: React.FC = () => {
           <div>
             <div className="flex items-center gap-2.5 flex-wrap">
               <h2 className="text-2xl sm:text-3xl font-bold text-ink tracking-tight">
-                National Agricultural Welfare Schemes
+                {t('schemesCard.title')}
               </h2>
               <span className="text-sm px-3 py-0.5 rounded-full bg-brand text-surface font-bold">
-                Official Central Govt
+                {t('schemesCard.badge')}
               </span>
             </div>
             <p className="text-sm text-ink-soft mt-1">
-              Verified financial benefits, interest subventions, subsidized crop insurance, and direct DBT assistance.
+              {t('schemesCard.subtitle')}
             </p>
           </div>
         </div>
@@ -94,7 +96,7 @@ export const GovernmentSchemesCard: React.FC = () => {
                 loadSchemes();
               }
             }}
-            placeholder="Search scheme, subsidy, loan..."
+            placeholder={t('schemesCard.search')}
             className="w-full bg-ground border border-line rounded-full pl-10 pr-4 py-2.5 text-sm text-ink placeholder-ink-soft focus:outline-none focus:ring-1 focus:ring-brand focus:border-brand transition-all shadow-inner"
           />
           <Search size={14} className="absolute left-3.5 top-3 text-ink-soft" />
@@ -125,11 +127,11 @@ export const GovernmentSchemesCard: React.FC = () => {
           {loading ? (
             <div className="flex items-center justify-center p-12 text-ink-soft text-sm">
               <Loader2 size={16} className="animate-spin mr-2 text-brand" />
-              Loading verified scheme catalog...
+              {t('schemesCard.loading')}
             </div>
           ) : schemes.length === 0 ? (
             <div className="text-center p-12 text-ink-soft text-sm">
-              No matching welfare schemes found.
+              {t('schemesCard.none')}
             </div>
           ) : (
             schemes.map((scheme) => {
@@ -181,7 +183,7 @@ export const GovernmentSchemesCard: React.FC = () => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 text-sm text-surface font-bold transition-colors bg-brand hover:bg-brand-dark px-3.5 py-1.5 rounded-full"
                     >
-                      Official Portal <ExternalLink size={12} />
+                      {t('schemesCard.portal')} <ExternalLink size={12} />
                     </a>
                   )}
                 </div>
@@ -190,7 +192,7 @@ export const GovernmentSchemesCard: React.FC = () => {
               {/* Benefit Banner */}
               <div className="p-5 bg-brand text-surface rounded-[20px]">
                 <div className="text-sm font-bold text-accent flex items-center gap-1.5 mb-1.5">
-                  <ShieldCheck size={14} /> Financial Benefit & Assistance
+                  <ShieldCheck size={14} /> {t('schemesCard.benefit')}
                 </div>
                 <p className="text-sm text-stone-200 leading-relaxed font-sans">
                   {selectedScheme.benefit_summary}
@@ -201,7 +203,7 @@ export const GovernmentSchemesCard: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="p-4 bg-sky border border-sky rounded-[20px] text-ink">
                   <div className="text-sm font-bold text-brand mb-1.5 flex items-center gap-1.5">
-                    <CheckCircle size={13} /> Eligibility
+                    <CheckCircle size={13} /> {t('schemesCard.eligibility')}
                   </div>
                   <p className="text-sm text-ink leading-relaxed">
                     {selectedScheme.eligibility}
@@ -209,7 +211,7 @@ export const GovernmentSchemesCard: React.FC = () => {
                 </div>
                 <div className="p-4 bg-warn-bg border border-warn-bg rounded-[20px] text-ink">
                   <div className="text-sm font-bold text-brand mb-1.5 flex items-center gap-1.5">
-                    <HelpCircle size={13} /> How to Apply
+                    <HelpCircle size={13} /> {t('schemesCard.apply')}
                   </div>
                   <p className="text-sm text-ink leading-relaxed">
                     {selectedScheme.application_process}
@@ -221,13 +223,13 @@ export const GovernmentSchemesCard: React.FC = () => {
               <div className="pt-3 border-t border-line flex items-center gap-2.5 text-sm text-ink bg-surface p-3.5 rounded-2xl border border-line">
                 <Sparkles size={16} className="text-brand shrink-0" />
                 <span>
-                  Questions about eligibility or deadlines? Switch to <strong className="text-brand">Ask</strong> above and ask the Advisor.
+                  {t('schemesCard.askHint')}
                 </span>
               </div>
             </div>
           ) : (
             <div className="text-center p-12 text-ink-soft text-sm">
-              Select a scheme from the list to view verified benefits and guidelines.
+              {t('schemesCard.pick')}
             </div>
           )}
         </div>

@@ -22,7 +22,7 @@ interface LanguageSelectorProps {
 }
 
 export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = 'forest' }) => {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -56,7 +56,7 @@ export const LanguageSelector: React.FC<LanguageSelectorProps> = ({ variant = 'f
           "flex items-center space-x-1.5 h-11 px-3.5 transition-colors rounded-full border cursor-pointer text-sm",
           buttonStyle
         )}
-        aria-label="Select Language"
+        aria-label={t('app.selectLanguage')}
       >
         <Languages size={15} />
         <span className="text-xs font-bold">{currentLanguage.code}</span>

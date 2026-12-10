@@ -116,7 +116,7 @@ export const WeatherStrip: React.FC<WeatherStripProps> = ({
       }
     } catch (err: any) {
       console.error("Failed to load weather summary:", err);
-      setError(err.message || "Failed to load weather data");
+      setError(err.message || t("wx.loadFailed"));
     } finally {
       setLoading(false);
     }

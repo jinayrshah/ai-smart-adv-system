@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { cropLabel, stateLabel } from "../../i18n/labels";
 import React, { useEffect, useState } from "react";
 import { PriceContextHeader } from "./PriceContextHeader";
 import { PriceTrendChart } from "./PriceTrendChart";
@@ -20,6 +21,18 @@ export interface MarketSelection {
   /** bump to re-apply the same selection */
   nonce: number;
 }
+
+const MARKET_CROPS: [string, string][] = [
+  ["Arecanut", "Arecanut"], ["Bajra", "Bajra (Pearl Millet)"], ["Banana", "Banana"], ["Brinjal", "Brinjal"],
+  ["Chilli", "Chilli / Green Chilli"], ["Coconut", "Coconut"], ["Cotton", "Cotton"], ["Groundnut", "Groundnut"],
+  ["Jowar", "Jowar (Sorghum)"], ["Maize", "Maize"], ["Onion", "Onion"], ["Potato", "Potato"], ["Ragi", "Ragi (Finger Millet)"],
+  ["Rice", "Rice / Paddy"], ["Soyabean", "Soyabean"], ["Sugarcane", "Sugarcane"], ["Tomato", "Tomato"],
+  ["Turmeric", "Turmeric"], ["Wheat", "Wheat"],
+];
+const MARKET_STATES = [
+  "Andhra Pradesh", "Assam", "Bihar", "Chhattisgarh", "Gujarat", "Haryana", "Karnataka", "Keralam", "Madhya Pradesh",
+  "Maharashtra", "Odisha", "Punjab", "Rajasthan", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
+];
 
 interface MarketDataViewProps {
   initialCommodity?: string;
@@ -128,7 +141,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
       const data = await fetchMarketTrend(commodity, market, state, rangeDays);
       if (req === trendReq.current) setTrendData(data);
     } catch (err: any) {
-      if (req === trendReq.current) setError(err.message || "Failed to load market trend");
+      if (req === trendReq.current) setError(err.message || t("mkView.loadFailed"));
     } finally {
       if (req === trendReq.current) setLoading(false);
     }
@@ -207,25 +220,9 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
               className="h-11 bg-ground border border-line rounded-xl px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             >
               <option value="">{t("mk.selectCrop")}</option>
-              <option value="Arecanut">Arecanut</option>
-              <option value="Bajra">Bajra (Pearl Millet)</option>
-              <option value="Banana">Banana</option>
-              <option value="Brinjal">Brinjal</option>
-              <option value="Chilli">Chilli / Green Chilli</option>
-              <option value="Coconut">Coconut</option>
-              <option value="Cotton">Cotton</option>
-              <option value="Groundnut">Groundnut</option>
-              <option value="Jowar">Jowar (Sorghum)</option>
-              <option value="Maize">Maize</option>
-              <option value="Onion">Onion</option>
-              <option value="Potato">Potato</option>
-              <option value="Ragi">Ragi (Finger Millet)</option>
-              <option value="Rice">Rice / Paddy</option>
-              <option value="Soyabean">Soyabean</option>
-              <option value="Sugarcane">Sugarcane</option>
-              <option value="Tomato">Tomato</option>
-              <option value="Turmeric">Turmeric</option>
-              <option value="Wheat">Wheat</option>
+              {MARKET_CROPS.map(([v, label]) => (
+                <option key={v} value={v}>{cropLabel(t, v) === v ? label : cropLabel(t, v)}</option>
+              ))}
             </select>
           </div>
 
@@ -242,25 +239,9 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
               className="h-11 bg-ground border border-line rounded-xl px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             >
               <option value="">{t("mk.selectState")}</option>
-              <option value="Andhra Pradesh">Andhra Pradesh</option>
-              <option value="Assam">Assam</option>
-              <option value="Bihar">Bihar</option>
-              <option value="Chhattisgarh">Chhattisgarh</option>
-              <option value="Gujarat">Gujarat</option>
-              <option value="Haryana">Haryana</option>
-              <option value="Karnataka">Karnataka</option>
-              <option value="Keralam">Kerala (Keralam)</option>
-              <option value="Madhya Pradesh">Madhya Pradesh</option>
-              <option value="Maharashtra">Maharashtra</option>
-              <option value="Odisha">Odisha</option>
-              <option value="Punjab">Punjab</option>
-              <option value="Rajasthan">Rajasthan</option>
-              <option value="Tamil Nadu">Tamil Nadu</option>
-              <option value="Telangana">Telangana</option>
-              <option value="Tripura">Tripura</option>
-              <option value="Uttar Pradesh">Uttar Pradesh</option>
-              <option value="Uttarakhand">Uttarakhand</option>
-              <option value="West Bengal">West Bengal</option>
+              {MARKET_STATES.map((v) => (
+                <option key={v} value={v}>{stateLabel(t, v)}</option>
+              ))}
             </select>
           </div>
 
@@ -335,7 +316,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
             isLoading={loading}
           />
 
-          <ErrorBoundary fallbackTitle="Unable to load grounded market insight">
+          <ErrorBoundary fallbackTitle={t("mkView.errInsight")}>
             <MarketInsightCard
               commodity={commodity}
               market={market}
@@ -344,7 +325,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
             />
           </ErrorBoundary>
 
-          <ErrorBoundary fallbackTitle="Unable to load market-weather context">
+          <ErrorBoundary fallbackTitle={t("mkView.errContext")}>
             <MarketContextCard
               commodity={commodity}
               market={market}
@@ -379,7 +360,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
           </div>
 
           {trendData && more === "calc" && (
-            <ErrorBoundary fallbackTitle="Unable to load decision calculators">
+            <ErrorBoundary fallbackTitle={t("mkView.errCalc")}>
               <MarketCalculators
                 commodity={commodity}
                 market={market}
@@ -391,7 +372,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
           )}
 
           {trendData && more === "reports" && (
-            <ErrorBoundary fallbackTitle="Unable to load raw arrival reports">
+            <ErrorBoundary fallbackTitle={t("mkView.errReports")}>
               <MandiRecentReportsTable
                 commodity={commodity}
                 market={market}
@@ -401,7 +382,7 @@ export const MarketDataView: React.FC<MarketDataViewProps> = ({
           )}
 
           {(more === "compare" || !trendData) && (
-            <ErrorBoundary fallbackTitle="Unable to load comparison view">
+            <ErrorBoundary fallbackTitle={t("mkView.errCompare")}>
               <MandiCompareView
                 commodity={commodity}
                 rangeDays={rangeDays}

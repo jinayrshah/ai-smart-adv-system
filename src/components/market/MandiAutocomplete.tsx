@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
+import { stateLabel } from "../../i18n/labels";
 import { Search, MapPin, ChevronDown, Loader2 } from "lucide-react";
 import { fetchMarketList, MarketListItem } from "../../services/marketApi";
 
@@ -15,6 +17,7 @@ export const MandiAutocomplete: React.FC<MandiAutocompleteProps> = ({
   value,
   onChange,
 }) => {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState(value);
   const [allMarkets, setAllMarkets] = useState<MarketListItem[]>([]);
@@ -58,7 +61,7 @@ export const MandiAutocomplete: React.FC<MandiAutocompleteProps> = ({
       })
       .catch((err) => {
         if (!cancelled) {
-          setLoadError(err.message || "Could not load markets");
+          setLoadError(err.message || t("mkMandi.loadFailed"));
         }
       })
       .finally(() => {
@@ -114,7 +117,7 @@ export const MandiAutocomplete: React.FC<MandiAutocompleteProps> = ({
   return (
     <div ref={containerRef} className="relative">
       <label className="block text-sm font-bold text-ink-soft mb-1.5">
-        Market (Mandi)
+        {t("mkMandi.label")}
       </label>
       <div className="relative">
         <input
@@ -127,7 +130,7 @@ export const MandiAutocomplete: React.FC<MandiAutocompleteProps> = ({
           onFocus={() => setIsOpen(true)}
           onKeyDown={handleKeyDown}
           onBlur={handleBlur}
-          placeholder={state ? "Search mandi..." : "Select a state first"}
+          placeholder={state ? t("mkMandi.search") : t("mkMandi.stateFirst")}
           disabled={!state}
           className="bg-ground border border-line rounded-full pl-8 pr-7 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand w-52 disabled:opacity-40 disabled:cursor-not-allowed"
         />
@@ -149,34 +152,34 @@ export const MandiAutocomplete: React.FC<MandiAutocompleteProps> = ({
         <div className="absolute left-0 top-full mt-2 w-72 bg-surface rounded-2xl shadow-xl z-50 max-h-72 overflow-y-auto py-1">
           <div className="px-3.5 py-1.5 text-sm font-bold text-ink-soft border-b border-line flex items-center justify-between sticky top-0 bg-white">
             <span>
-              {state} Mandis
+              {t("mkMandi.stateMandis", { state: stateLabel(t, state) })}
               {!loading && allMarkets.length > 0 && (
                 <span className="ml-1.5 text-ink-muted normal-case">
-                  ({filtered.length} of {allMarkets.length})
+                  ({t("mkMandi.nOfM", { n: filtered.length, m: allMarkets.length })})
                 </span>
               )}
             </span>
             {loading && (
               <span className="text-brand text-sm font-bold flex items-center gap-1">
                 <Loader2 className="w-3 h-3 animate-spin" />
-                Loading...
+                {t("common.loading")}
               </span>
             )}
           </div>
 
           {loadError ? (
             <div className="px-3.5 py-3 text-sm text-rose-600">
-              {loadError}. Type to search or press Enter to use custom name.
+              {loadError}. {t("mkMandi.typeCustom")}
             </div>
           ) : loading ? (
             <div className="px-3.5 py-4 text-sm text-ink-soft text-center">
-              Fetching mandis from database...
+              {t("mkMandi.fetching")}
             </div>
           ) : filtered.length === 0 ? (
             <div className="px-3.5 py-3 text-sm text-ink-soft">
               {allMarkets.length === 0
-                ? `No mandis found for ${state}${commodity ? ` / ${commodity}` : ""}. Try a broader search.`
-                : `No match for "${searchTerm}". Press Enter to use this name.`}
+                ? t("mkMandi.noneFound", { what: `${stateLabel(t, state)}${commodity ? ` / ${commodity}` : ""}` })
+                : t("mkMandi.noMatch", { term: searchTerm })}
             </div>
           ) : (
             filtered.map((m) => (
@@ -219,7 +222,7 @@ export const MandiAutocomplete: React.FC<MandiAutocompleteProps> = ({
                 className="w-full text-left text-sm text-brand hover:underline transition-colors flex items-center gap-1.5 font-bold cursor-pointer"
               >
                 <span>↵</span>
-                Use "{searchTerm.trim()}" as market name
+                {t("mkMandi.useName", { name: searchTerm.trim() })}
               </button>
             </div>
           )}

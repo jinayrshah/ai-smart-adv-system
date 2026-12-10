@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cropLabel, stateLabel } from "../../i18n/labels";
 import {
   ResponsiveContainer,
   LineChart,
@@ -26,7 +28,6 @@ interface MandiCompareViewProps {
 }
 
 const SERIES_COLORS = ["#07503f", "#2563eb", "#d97706"];
-const SERIES_LABELS = ["Market A", "Market B", "Market C"];
 const MAX_SLOTS = 3;
 
 interface SlotData {
@@ -69,6 +70,7 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
   rangeDays,
   externalSlots,
 }) => {
+  const { t } = useTranslation();
   const [slots, setSlots] = useState<SlotData[]>([]);
   // For the "add market" form
   const [addState, setAddState] = useState("");
@@ -162,16 +164,16 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
           </div>
           <div>
             <h3 className="font-bold text-brand text-xl sm:text-2xl leading-tight">
-              Multi-Mandi Price Comparison
+              {t("mkCompare.title")}
             </h3>
             <p className="text-sm text-ink-soft mt-0.5">
-              Compare up to 3 markets for <span className="font-bold text-brand">{commodity || "—"}</span> · {rangeDays}-day window
+              {t("mkCompare.upTo3")} <span className="font-bold text-brand">{commodity ? cropLabel(t, commodity) : "—"}</span> · {t("mkCompare.window", { days: rangeDays })}
             </p>
           </div>
         </div>
         {slots.length > 0 && (
           <span className="text-sm text-ink-soft bg-ground px-3 py-1 rounded-full border border-line font-semibold">
-            {slots.length}/{MAX_SLOTS} markets added
+            {t("mkCompare.added", { n: slots.length, max: MAX_SLOTS })}
           </span>
         )}
       </div>
@@ -179,7 +181,7 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
       {/* No commodity selected guard */}
       {!commodity && (
         <div className="text-center py-8 text-ink-soft text-sm font-medium">
-          Select a crop above to enable market comparison.
+          {t("mkCompare.pickCrop")}
         </div>
       )}
 
@@ -190,21 +192,21 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
             <div className="flex flex-wrap items-end gap-3 p-4 bg-ground border border-line rounded-2xl">
               <div>
                 <label className="block text-sm font-semibold text-ink-soft mb-1.5">
-                  State
+                  {t("mkCompare.state")}
                 </label>
                 <select
                   value={addState}
                   onChange={(e) => { setAddState(e.target.value); setAddMarket(""); }}
                   className="bg-white border border-line rounded-full px-4 py-2 text-sm text-ink focus:outline-none focus:border-brand"
                 >
-                  <option value="">— Select state —</option>
+                  <option value="">{t("mkCompare.selectState")}</option>
                   {[
                     "Andhra Pradesh", "Assam", "Bihar", "Chhattisgarh", "Gujarat", "Haryana",
                     "Karnataka", "Keralam", "Madhya Pradesh", "Maharashtra", "Odisha", "Punjab",
                     "Rajasthan", "Tamil Nadu", "Telangana", "Tripura", "Uttar Pradesh", "Uttarakhand", "West Bengal",
                   ].map((s) => (
                     <option key={s} value={s}>
-                      {s === "Keralam" ? "Kerala (Keralam)" : s}
+                      {stateLabel(t, s)}
                     </option>
                   ))}
                 </select>
@@ -223,7 +225,7 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
                 className="flex items-center gap-1.5 px-5 py-2 bg-brand hover:bg-brand-dark disabled:opacity-40 disabled:cursor-not-allowed text-accent rounded-full text-sm font-bold transition-all"
               >
                 <Plus className="w-3.5 h-3.5" />
-                Add Market
+                {t("mkCompare.add")}
               </button>
             </div>
           )}
@@ -242,10 +244,10 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
                     style={{ background: SERIES_COLORS[idx] }}
                   />
                   <span className="text-ink font-medium">
-                    {s.slot.market}, {s.slot.state}
+                    {s.slot.market}, {stateLabel(t, s.slot.state)}
                   </span>
                   {s.loading && <Loader2 className="w-3 h-3 animate-spin text-ink-soft" />}
-                  {s.error && <span className="text-rose-600 font-semibold">Error</span>}
+                  {s.error && <span className="text-rose-600 font-semibold">{t("mkCompare.error")}</span>}
                   <button
                     onClick={() => removeSlot(idx)}
                     className="text-ink-soft hover:text-ink transition ml-1"
@@ -261,10 +263,10 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
           {slots.length === 0 && (
             <div className="text-center py-10 space-y-2">
               <p className="text-ink text-lg font-bold">
-                Add two or more markets above to compare price trends side by side.
+                {t("mkCompare.empty")}
               </p>
               <p className="text-ink-soft text-sm">
-                Or click <b className="text-brand">Compare</b> on any card in the Mandi Explorer below.
+                {t("mkCompare.orClick")}
               </p>
             </div>
           )}
@@ -304,7 +306,7 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
                         const idx = parseInt(name.replace("modal_", ""));
                         const slot = slots[idx];
                         const label = slot ? `${slot.slot.market} (${slot.slot.state})` : name;
-                        return [`₹${Number(value).toLocaleString("en-IN")}/qtl`, label];
+                        return [`₹${Number(value).toLocaleString("en-IN")}${t("mkCompare.perQtl")}`, label];
                       }}
                     />
                     <Legend
@@ -338,11 +340,11 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
                 <table className="w-full text-sm border-collapse">
                   <thead>
                     <tr className="bg-ground border-b border-line">
-                      <th className="text-left py-3 px-4 text-ink-soft font-semibold">Market</th>
-                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">Latest Price</th>
-                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">7-Day Δ</th>
-                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">30-Day Δ</th>
-                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">Reports</th>
+                      <th className="text-left py-3 px-4 text-ink-soft font-semibold">{t("mkCompare.market")}</th>
+                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">{t("mkCompare.latest")}</th>
+                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">{t("mkCompare.d7")}</th>
+                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">{t("mkCompare.d30")}</th>
+                      <th className="text-right py-3 px-4 text-ink-soft font-semibold">{t("mkCompare.reports")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-tint">
@@ -369,11 +371,11 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
                               />
                               <div>
                                 <span className="text-ink font-bold">{s.slot.market}</span>
-                                <span className="text-ink-soft block text-sm">{s.slot.state}</span>
+                                <span className="text-ink-soft block text-sm">{stateLabel(t, s.slot.state)}</span>
                               </div>
                               {isBest && (
                                 <span className="ml-1 text-sm bg-brand text-accent px-2.5 py-0.5 rounded-full font-bold">
-                                  Best Price
+                                  {t("mkCompare.best")}
                                 </span>
                               )}
                             </div>
@@ -382,14 +384,14 @@ export const MandiCompareView: React.FC<MandiCompareViewProps> = ({
                             {s.loading ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin text-ink-soft ml-auto" />
                             ) : s.error ? (
-                              <span className="text-rose-600 text-sm font-bold">Error</span>
+                              <span className="text-rose-600 text-sm font-bold">{t("mkCompare.error")}</span>
                             ) : latestModal != null ? (
                               <div>
                                 <span className="text-ink font-bold">
-                                  ₹{latestModal.toLocaleString("en-IN")}/qtl
+                                  ₹{latestModal.toLocaleString("en-IN")}{t("mkCompare.perQtl")}
                                 </span>
                                 <span className="text-ink-soft block text-sm">
-                                  ₹{(latestModal / 100).toFixed(1)}/kg
+                                  ₹{(latestModal / 100).toFixed(1)}{t("mkCompare.perKg")}
                                 </span>
                               </div>
                             ) : (

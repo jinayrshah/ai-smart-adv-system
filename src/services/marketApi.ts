@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 /**
  * Typed client for Market Price and Trend API endpoints.
  * Mirrors the Pydantic schemas in backend/app/schemas/market.py.
@@ -111,7 +112,7 @@ async function safeFetchJson<T>(url: string, ttl: number = CACHE_TTL_MS): Promis
     res = await fetch(url);
   } catch (err: any) {
     if (cached) return cached.data as T;
-    throw new Error("Unable to connect to market service. Please check your network.");
+    throw new Error(i18n.t("errors.marketOffline"));
   }
 
   // Handle 429 Rate Limit with backoff retry
@@ -122,13 +123,13 @@ async function safeFetchJson<T>(url: string, ttl: number = CACHE_TTL_MS): Promis
       res = await fetch(url);
     } catch {
       if (cached) return cached.data as T;
-      throw new Error("Market data service is busy. Please try again in a moment.");
+      throw new Error(i18n.t("errors.marketBusy"));
     }
   }
 
   if (!res.ok) {
     if (cached) return cached.data as T;
-    throw new Error(res.status >= 500 ? "Market data is unavailable right now. Please try again shortly." : `Market data request failed (${res.status}).`);
+    throw new Error(res.status >= 500 ? i18n.t("errors.marketDown") : i18n.t("errors.requestFailed", { status: res.status }));
   }
 
   const data = await res.json();

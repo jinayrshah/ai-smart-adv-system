@@ -1,4 +1,6 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cropLabel, stateLabel } from "../../i18n/labels";
 import {
   fetchMarketWeatherContext,
   ContextMarketWeatherResponse,
@@ -31,6 +33,7 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
   state,
   days = 30,
 }) => {
+  const { t } = useTranslation();
   const [data, setData] = useState<ContextMarketWeatherResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +52,7 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
       setData(res);
     } catch (err: any) {
       console.warn("Failed to load market-weather context:", err);
-      setError(err.message || "Failed to load context");
+      setError(err.message || t("mkContext.loadFailed"));
     } finally {
       setLoading(false);
     }
@@ -63,7 +66,7 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
     return (
       <div className="bg-zinc-900/60 border border-zinc-800 rounded-2xl p-5 flex items-center justify-center space-x-3 text-zinc-400">
         <RefreshCw className="w-5 h-5 animate-spin text-emerald-400" />
-        <span className="text-sm">Synthesizing market arrivals and district weather context...</span>
+        <span className="text-sm">{t("mkContext.loading")}</span>
       </div>
     );
   }
@@ -78,13 +81,13 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
     if (strength === "advisory") {
       return (
         <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-sm font-semibold bg-amber-500/10 text-amber-400 border border-amber-500/20">
-          <AlertCircle className="w-3 h-3" /> Advisory Signal
+          <AlertCircle className="w-3 h-3" /> {t("mkContext.advisory")}
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-bold bg-sky-500/10 text-sky-300 border border-sky-500/30">
-        <Info className="w-3 h-3" /> Factual Context
+        <Info className="w-3 h-3" /> {t("mkContext.factual")}
       </span>
     );
   };
@@ -99,15 +102,15 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
           </div>
           <div>
             <h3 className="text-lg font-bold text-brand flex items-center gap-2">
-              Context Layer: Market Arrivals & Local Weather
+              {t("mkContext.title")}
               {data.degraded && (
                 <span className="text-sm bg-amber-100 text-amber-800 border border-amber-300 px-2 py-0.5 rounded-full font-normal">
-                  Degraded
+                  {t("mkContext.degraded")}
                 </span>
               )}
             </h3>
             <p className="text-sm text-ink-soft mt-0.5">
-              Joint observations for {price.commodity} at {price.market} mandi ({weather.district || price.state}, Grid: {weather.grid_key})
+              {t("mkContext.subtitle", { crop: cropLabel(t, price.commodity), market: price.market, place: weather.district || stateLabel(t, price.state) })}
             </p>
           </div>
         </div>
@@ -126,7 +129,7 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
             {weather.confidence === "high" && <CheckCircle2 className="w-3.5 h-3.5" />}
             {weather.confidence === "medium" && <HelpCircle className="w-3.5 h-3.5" />}
             {weather.confidence === "low" && <ShieldAlert className="w-3.5 h-3.5" />}
-            Weather: {weather.confidence} confidence
+            {t(`mkContext.conf_${weather.confidence}`)}
           </span>
         </div>
       </div>
@@ -134,27 +137,27 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
       {/* Snapshot metrics grid - 4 Quilted Pastel Tiles */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
         <div className="bg-sky/40 border border-sky p-4 rounded-2xl space-y-1">
-          <span className="text-sky-ink block text-sm font-bold">Latest Modal Price</span>
+          <span className="text-sky-ink block text-sm font-bold">{t("mkContext.latest")}</span>
           <span className="text-xl font-bold text-sky-ink block">
             {price.latest_modal_price != null ? `₹${price.latest_modal_price}` : "—"}
           </span>
           <span className="text-sm text-sky-ink/80">
-            {price.change_7d_pct != null ? `${price.change_7d_pct > 0 ? "+" : ""}${price.change_7d_pct}% (7d)` : "7d trend N/A"}
+            {price.change_7d_pct != null ? t("mkContext.change7", { pct: `${price.change_7d_pct > 0 ? "+" : ""}${price.change_7d_pct}` }) : t("mkContext.noTrend")}
           </span>
         </div>
 
         <div className="bg-warn-bg/60 border border-warn-bg p-4 rounded-2xl space-y-1">
-          <span className="text-warn block text-sm font-bold">Volatility (30d)</span>
+          <span className="text-warn block text-sm font-bold">{t("mkContext.volatility")}</span>
           <span className="text-xl font-bold text-warn block">
             {price.volatility_pct != null ? `${price.volatility_pct}%` : "—"}
           </span>
           <span className="text-sm text-warn/80">
-            Coverage: {Math.round(price.coverage_ratio * 100)}% of days
+            {t("mkContext.coverage", { pct: Math.round(price.coverage_ratio * 100) })}
           </span>
         </div>
 
         <div className="bg-tint/70 border border-line p-4 rounded-2xl space-y-1">
-          <span className="text-good block text-sm font-bold">Recent Rain (7d/30d)</span>
+          <span className="text-good block text-sm font-bold">{t("mkContext.rain")}</span>
           <span className="text-xl font-bold text-good block">
             {weather.rain_7d_mm} mm / {weather.rain_30d_mm} mm
           </span>
@@ -168,20 +171,20 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
             }`}
           >
             {weather.rain_30d_vs_normal_pct != null
-              ? `${weather.rain_30d_vs_normal_pct > 0 ? "+" : ""}${weather.rain_30d_vs_normal_pct}% vs normal`
-              : "Baseline normal N/A"}
+              ? t("mkContext.vsNormal", { pct: `${weather.rain_30d_vs_normal_pct > 0 ? "+" : ""}${weather.rain_30d_vs_normal_pct}` })
+              : t("mkContext.noNormal")}
           </span>
         </div>
 
         <div className="bg-ash border border-line p-4 rounded-2xl space-y-1">
-          <span className="text-ink-soft block text-sm font-bold">Dry Spell / Heat</span>
+          <span className="text-ink-soft block text-sm font-bold">{t("mkContext.dryHeat")}</span>
           <span className="text-xl font-bold text-ink block">
-            {weather.dry_spell_days} dry days
+            {t("mkContext.dryDays", { count: weather.dry_spell_days })}
           </span>
           <span className="text-sm text-ink-soft">
             {weather.tmax_7d_anomaly_c != null
-              ? `${weather.tmax_7d_anomaly_c > 0 ? "+" : ""}${weather.tmax_7d_anomaly_c}°C anomaly`
-              : "Temp: normal"}
+              ? t("mkContext.tempAnomaly", { c: `${weather.tmax_7d_anomaly_c > 0 ? "+" : ""}${weather.tmax_7d_anomaly_c}` })
+              : t("mkContext.tempNormal")}
           </span>
         </div>
       </div>
@@ -190,7 +193,7 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
       {signals && signals.length > 0 ? (
         <div className="space-y-2.5 pt-2">
           <span className="text-sm font-bold text-ink-soft block">
-            Rule-Based Context Signals (Max 3)
+            {t("mkContext.signals")}
           </span>
           <div className="space-y-2.5">
             {signals.map((sig, idx) => (
@@ -223,13 +226,13 @@ export const MarketContextCard: React.FC<MarketContextCardProps> = ({
         </div>
       ) : (
         <div className="p-3 rounded-2xl bg-ground border border-line text-sm text-ink-soft">
-          No abnormal weather anomalies or extreme price volatility flags triggered for this market period.
+          {t("mkContext.noSignals")}
         </div>
       )}
 
       {/* Non-predictive Disclaimer */}
       <div className="pt-2 border-t border-line text-sm text-ink-soft leading-relaxed">
-        <span className="text-brand font-bold">Non-Predictive Notice:</span> Signals above are rule-based descriptive indicators cross-referencing local mandi records with ERA5-Land gridded agro-climatology. They describe observed physical conditions and logistics context, and do not constitute price predictions or financial forecasts.
+        <span className="text-brand font-bold">{t("mkContext.noticeTitle")}</span> {t("mkContext.notice")}
       </div>
     </div>
   );

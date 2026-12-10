@@ -1,5 +1,6 @@
 import React, { Component, ErrorInfo, ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
+import i18n from "../../i18n";
 
 interface Props {
   children: ReactNode;
@@ -36,17 +37,17 @@ export class ErrorBoundary extends Component<Props, State> {
           <div className="flex items-center gap-2">
             <AlertTriangle className="w-5 h-5 text-rose-400" />
             <h3 className="font-semibold text-rose-200">
-              {this.props.fallbackTitle || "Something went wrong rendering this component"}
+              {this.props.fallbackTitle || i18n.t("errors.title")}
             </h3>
           </div>
           <p className="text-xs text-rose-300/80 break-all">
-            {this.state.error?.message || "An unexpected error occurred."}
+            {this.state.error?.message || i18n.t("errors.unexpected")}
           </p>
           <button
             onClick={this.handleReset}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 text-xs font-medium rounded-lg border border-rose-500/30 transition-colors"
           >
-            <RefreshCw className="w-3.5 h-3.5" /> Retry
+            <RefreshCw className="w-3.5 h-3.5" /> {i18n.t("errors.retry")}
           </button>
         </div>
       );
