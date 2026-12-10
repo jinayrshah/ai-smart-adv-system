@@ -158,7 +158,14 @@
     "sendPhoto": "Send a leaf photo",
     "yourQuestion": "Your question",
     "askAbout": "Ask about {{crop}}…",
-    "send": "Send"
+    "send": "Send",
+    "speak": "Ask by voice",
+    "stopRecording": "Stop and send",
+    "listening": "Listening…",
+    "understanding": "Understanding your voice…",
+    "listen": "Listen",
+    "stopListening": "Stop",
+    "micBlocked": "Microphone is blocked. Allow microphone access for this site in your browser settings, then try again."
   },
   "portal": {
     "errMobile": "Enter your 10-digit mobile number.",

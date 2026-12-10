@@ -1,0 +1,111 @@
+# Curated crop-protection and nutrient passages for rice and cotton.
+#
+# Summarised (not copied) from public ICAR / state agricultural university guidance:
+# ICAR-NCIPM IPM packages, ICAR-NRRI rice pest guides, ICAR-CICR cotton IPM advisories
+# and the TNAU Agritech portal. Doses follow the CIB&RC label claims for each crop and
+# are per hectare in about 500 litres of water unless stated. A KVK scientist should
+# review this file before it is treated as final (see evals/kvk_grading_sheet.csv).
+#
+# Loaded into the advisory knowledge base by `python -m jobs.seed_knowledge`
+# (GitHub workflow "seed-knowledge"). Re-running replaces documents with the same title.
+
+documents:
+  - title: "Rice IPM: Insect Pests (stem borer, plant hoppers, leaf folder, gall midge)"
+    doc_type: disease_treatment
+    crop: Rice
+    source_url: "https://ncipm.icar.gov.in"
+    license_note: "Summary of public ICAR-NCIPM / ICAR-NRRI IPM guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Rice yellow stem borer (Scirpophaga incertulas). Symptoms: in the vegetative stage the central shoot dries and pulls out easily ("dead heart"); after panicle emergence the whole panicle turns white and empty ("white ear" or "white head"). Small holes and frass are seen on the stem near the base. Economic threshold: 5% dead hearts, or 1 egg mass or 1 moth per square metre, or 2% white ears.
+      - |
+        Managing rice stem borer without chemicals: clip the tips of seedlings before transplanting to remove egg masses; set up pheromone traps (Scirpophaga lure) at 8 per hectare to monitor and 20 per hectare for mass trapping; release the egg parasitoid Trichogramma japonicum at 50,000 per hectare per week, 5 to 6 times from 30 days after transplanting; avoid excess nitrogen; after harvest, cut the crop close to the ground and plough the stubble to kill larvae that would carry over.
+      - |
+        Chemical control of rice stem borer, only when the threshold is crossed: apply chlorantraniliprole 0.4% GR at 10 kg per hectare, or cartap hydrochloride 4% G at 25 kg per hectare, or fipronil 0.3% GR at 25 kg per hectare in 3 to 5 cm standing water and keep the water for a week. As a spray use chlorantraniliprole 18.5 SC at 150 ml per hectare, or flubendiamide 39.35 SC at 50 ml per hectare. Spraying after white ears appear does not save those panicles; control must be at the dead heart stage or at panicle initiation.
+      - |
+        Brown plant hopper (BPH) in rice. Symptoms: hoppers cluster at the base of the plants near the water; plants turn yellow then brown and dry in circular patches ("hopper burn"), usually from the middle of the field. Economic threshold: 10 hoppers per hill (5 per hill where the plant is young). Management: drain the field for 3 to 4 days; leave 30 cm alleyways after every 2 to 3 metres of planting for air flow; avoid excess nitrogen; do not spray synthetic pyrethroids, which make hopper outbreaks worse (resurgence).
+      - |
+        Chemical control of brown plant hopper: direct the spray at the base of the plants. Use pymetrozine 50 WG at 300 g per hectare, or dinotefuran 20 SG at 150 to 200 g per hectare, or triflumezopyrim 10 SC at 235 ml per hectare. White-backed plant hopper is managed the same way.
+      - |
+        Rice leaf folder (Cnaphalocrocis medinalis). Symptoms: leaves folded lengthwise with the larva inside; white streaks where the green tissue is scraped. Economic threshold: 10% damaged leaves at the vegetative stage, 5% at flag leaf stage. Management: avoid excess nitrogen, release Trichogramma chilonis at 50,000 per hectare, and if the threshold is crossed spray chlorantraniliprole 18.5 SC at 150 ml per hectare or flubendiamide 39.35 SC at 50 ml per hectare.
+      - |
+        Rice gall midge. Symptoms: the central leaf turns into a long hollow tube like an onion leaf ("silver shoot" or "onion shoot") and the tiller bears no panicle. Management: grow gall-midge resistant varieties recommended for the district, avoid late planting, remove alternate grass hosts, and if more than 5% silver shoots appear apply fipronil 0.3% GR at 25 kg per hectare in standing water.
+  - title: "Rice Disease Management: Blast, Sheath Blight, Bacterial Leaf Blight, Brown Spot"
+    doc_type: disease_treatment
+    crop: Rice
+    source_url: "https://icar-nrri.in"
+    license_note: "Summary of public ICAR-NRRI / SAU disease management guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Rice blast (Magnaporthe oryzae). Symptoms: spindle or eye-shaped spots with grey centre and brown margin on leaves ("leaf blast"); the neck of the panicle turns black and breaks ("neck blast"), giving empty grains. Favoured by cool nights, long dew and excess nitrogen. Control: spray tricyclazole 75 WP at 0.6 g per litre (300 g per hectare), or isoprothiolane 40 EC at 1.5 ml per litre (750 ml per hectare), or azoxystrobin 23 SC at 1 ml per litre. For neck blast spray at boot leaf stage and again at 50% heading. Split nitrogen and avoid heavy top dressing.
+      - |
+        Rice sheath blight (Rhizoctonia solani). Symptoms: oval greenish-grey patches on the leaf sheath near the water line that enlarge with brown borders, giving a snake-skin look; spreads upward in dense, heavily fertilised crops. Control: wider spacing, balanced nitrogen, remove weeds on bunds; spray hexaconazole 5 EC at 2 ml per litre, or validamycin 3 L at 2 ml per litre, or propiconazole 25 EC at 1 ml per litre, directed at the base of the tillers.
+      - |
+        Bacterial leaf blight of rice (Xanthomonas oryzae). Symptoms: wavy yellow-to-straw stripes from the leaf tip down the margins; milky bacterial ooze in the morning; seedlings may wilt ("kresek"). There is no curative spray. Management: use resistant varieties, avoid excess nitrogen and skip the next nitrogen top dressing, drain the field and avoid flood water flowing from infected fields, and spray copper oxychloride 50 WP at 2.5 g per litre to slow spread. Antibiotics (streptomycin, tetracycline) are no longer permitted for crop use in India.
+      - |
+        Brown spot of rice (Bipolaris oryzae). Symptoms: many small oval brown spots with a grey or whitish centre spread over the leaves; grains get dark spots. It is common in poor or nutrient-starved soils, so it signals low nitrogen, potash or silicon. Management: treat seed with carbendazim at 2 g per kg, apply balanced NPK, and if severe spray mancozeb 75 WP at 2.5 g per litre or propiconazole 25 EC at 1 ml per litre.
+  - title: "Rice Nutrient Disorders: Zinc Deficiency (Khaira), Nitrogen and Iron"
+    doc_type: agronomy_pop
+    crop: Rice
+    source_url: "https://agritech.tnau.ac.in"
+    license_note: "Summary of public ICAR / SAU soil fertility guidance"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Zinc deficiency in rice ("khaira" disease). Symptoms appear 2 to 4 weeks after transplanting: rusty brown or reddish-brown patches and spots on the older and middle leaves, the midrib of young leaves turns pale, plants are stunted with few tillers and growth is uneven in patches. It is common in alkaline, calcareous, sodic and long-flooded soils and where only urea and DAP are used. It is not a disease and no fungicide helps.
+      - |
+        Correcting zinc deficiency in rice: apply zinc sulphate (ZnSO4 heptahydrate, 21% Zn) at 25 kg per hectare at puddling as a basal dose every season or every alternate season. In a standing crop that shows khaira symptoms, spray 0.5% zinc sulphate with 0.25% lime (5 g zinc sulphate plus 2.5 g slaked lime per litre of water), 2 to 3 times at 10 to 15 day intervals, or broadcast 25 kg zinc sulphate mixed with sand. Do not mix zinc sulphate with phosphate fertiliser in the same application.
+      - |
+        Nitrogen deficiency in rice: whole plant pale yellow-green, older leaves yellow first, few tillers. Use a leaf colour chart (LCC) every 7 to 10 days from 14 days after transplanting and top dress urea when most leaves are below LCC shade 4. Iron deficiency in rice, seen mostly in aerobic or upland nurseries on alkaline soil, shows as yellow-white young leaves with green veins; correct with 1% ferrous sulphate spray (10 g per litre) with 0.1% citric acid, 2 to 3 times.
+  - title: "Cotton IPM: Pink Bollworm and Bollworms"
+    doc_type: disease_treatment
+    crop: Cotton
+    source_url: "https://cicr.org.in"
+    license_note: "Summary of public ICAR-CICR pink bollworm advisories; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Pink bollworm (Pectinophora gossypiella) in Bt cotton. Symptoms: flowers stay closed and twisted like a rose bud ("rosette flowers"); small exit holes on green bolls; pink larvae inside bolls eat the seeds; lint is stained and seeds are hollow or double seeds are joined. Monitor with pheromone traps (gossyplure) at 5 per hectare from 45 days after sowing. Economic threshold: 8 moths per trap per night for 3 nights in a row, or 10% rosette flowers or damaged green bolls (cut open 20 bolls).
+      - |
+        Pink bollworm prevention: sow on time and use short-duration hybrids so the crop is finished by December; do not take a ratoon or extended crop; remove and destroy rosette flowers by hand; after the last picking graze or shred the stalks and burn or bury leftover bolls; do not store seed cotton or cotton seed near the field; mating disruption (PB-Knot or SPLAT dispensers) works well when used on a whole village block.
+      - |
+        Chemical control of pink bollworm, when the threshold is crossed: spray profenofos 50 EC at 2 ml per litre, or emamectin benzoate 5 SG at 0.4 g per litre, or chlorantraniliprole 18.5 SC at 0.3 ml per litre, or thiodicarb 75 WP at 2 g per litre. Alternate the chemicals between sprays. Avoid synthetic pyrethroids (cypermethrin and similar) before 90 days of crop age because they trigger whitefly outbreaks; a pyrethroid may be used once late in the season if needed.
+  - title: "Cotton IPM: Sucking Pests (whitefly, jassid, aphid, thrips, mealybug)"
+    doc_type: disease_treatment
+    crop: Cotton
+    source_url: "https://cicr.org.in"
+    license_note: "Summary of public ICAR-CICR sucking pest advisories; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Cotton whitefly (Bemisia tabaci). Symptoms: tiny white flies under the leaves that fly up when disturbed; leaves sticky with honeydew and later black with sooty mould; in north India whitefly spreads cotton leaf curl virus. Economic threshold: 6 to 8 adults per leaf on the upper canopy. Non-chemical: yellow sticky traps at 25 per hectare, remove weed hosts, avoid early sprays of pyrethroids and repeated neonicotinoids, spray neem oil 1500 ppm at 5 ml per litre at the early stage.
+      - |
+        Chemical control of cotton whitefly, when the threshold is crossed: spray pyriproxyfen 10 EC at 1 ml per litre, or spiromesifen 22.9 SC at 1.2 ml per litre, or diafenthiuron 50 WP at 1.2 g per litre, or flonicamid 50 WG at 0.3 g per litre, or afidopyropen 50 DC as per label. Pyriproxyfen and spiromesifen act on eggs and nymphs, so spray the underside of leaves. Do not repeat the same chemical twice in a row.
+      - |
+        Cotton jassid or leafhopper (Amrasca biguttula). Symptoms: leaf edges turn yellow and then red-brown, leaves curl downward and cup, and in severe cases dry ("hopper burn"). Nymphs move sideways on the underside of leaves. Economic threshold: 2 to 3 nymphs per leaf, or leaf edges yellowing. Control: spray flonicamid 50 WG at 0.3 g per litre, or dinotefuran 20 SG at 0.3 g per litre, or thiamethoxam 25 WG at 0.2 g per litre. Aphids and thrips are controlled by the same sprays; thrips cause silvery patches and upward curling of leaves.
+      - |
+        Cotton mealybug. Symptoms: white cottony clusters on stems, shoots and bolls; plants are stunted in patches, usually near field borders. Management: uproot and burn the first infested plants in a bag, remove Parthenium and other weed hosts from bunds, and spot spray profenofos 50 EC at 2 ml per litre or buprofezin 25 SC at 2 ml per litre covering the stem.
+  - title: "Cotton Physiological Disorders: Leaf Reddening and Sudden Wilt"
+    doc_type: agronomy_pop
+    crop: Cotton
+    source_url: "https://cicr.org.in"
+    license_note: "Summary of public ICAR-CICR / SAU crop physiology guidance"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Leaf reddening in cotton (lalya). The leaves turn red or purplish-red, starting with older leaves, mostly at flowering and boll formation. Causes: magnesium deficiency (red between the veins while veins stay green); nitrogen deficiency (whole older leaf turns pale then red); potash deficiency; moisture stress or waterlogging that damages roots; cold nights below 15 degrees C; and jassid attack (reddening from the leaf edges). Bolls draw nutrients away from leaves, so Bt hybrids with a heavy boll load are most affected.
+      - |
+        Correcting leaf reddening in cotton: spray 1% magnesium sulphate (10 g MgSO4 per litre) twice, at flowering and 15 days later; along with it spray 2% DAP (20 g per litre) or 1% urea for nitrogen, or 1% potassium nitrate 13-0-45 (10 g per litre) where potash is low. Give a split dose of nitrogen at square formation and flowering, drain standing water within 24 hours after heavy rain, and irrigate during long dry spells. Check for jassids under the leaves before concluding it is a nutrient problem.
+      - |
+        Sudden wilt or parawilt in cotton. Plants wilt suddenly in patches after heavy rain or irrigation that follows a long dry spell, while the roots are healthy (unlike Fusarium wilt, which shows brown streaks inside the stem). Management: drain excess water quickly, and within 24 to 48 hours of the first symptoms spray or drench cobalt chloride at 10 mg per litre of water; loosen the soil around the plant when it is workable.
+  - title: "Safe Use of Crop Protection Chemicals"
+    doc_type: agronomy_pop
+    crop: null
+    source_url: "https://ppqs.gov.in"
+    license_note: "Summary of public Directorate of Plant Protection (PPQS) / CIB&RC safe-use guidance"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Safe use of pesticides: buy only products registered by CIB&RC for that crop and pest, with a bill; read the label for dose and the waiting period before harvest; spray only when a pest crosses its economic threshold; wear gloves, mask and full sleeves; do not spray against the wind or in the hot afternoon; never mix several insecticides in one tank unless the label allows it; keep children and animals away; wash and do not reuse empty containers. Banned chemicals such as endosulfan must never be used. For a doubt, call the free Kisan Call Centre at 1800-180-1551 or the nearest Krishi Vigyan Kendra.

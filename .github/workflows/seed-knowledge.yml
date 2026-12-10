@@ -1,0 +1,31 @@
+name: seed-knowledge
+
+# Loads backend/knowledge/*.yaml into the live knowledge base (Supabase).
+on:
+  workflow_dispatch:
+  push:
+    branches: [dev]
+    paths: ["backend/knowledge/**"]
+
+concurrency:
+  group: seed-knowledge
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - run: pip install -r backend/requirements.txt
+      - name: Seed curated knowledge
+        working-directory: backend
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python -m jobs.seed_knowledge

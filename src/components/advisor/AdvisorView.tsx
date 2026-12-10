@@ -2,14 +2,15 @@ import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { BookOpen, Camera, Loader2, Send, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { BookOpen, Camera, Loader2, Mic, Send, Square, ThumbsDown, ThumbsUp, Volume2 } from 'lucide-react';
 import {
-  askAdvisory, checkCropDisease, sendAdvisoryFeedback,
+  askAdvisory, checkCropDisease, sendAdvisoryFeedback, transcribeVoice,
   type AdvisoryAskResponse, type DiseaseCheckResponse,
 } from '../../lib/api/advisory';
 import type { FarmerProfileView } from '../../lib/farmerProfile';
 import { formatIsoDate } from '../../lib/farmerProfile';
 import { GovernmentSchemesCard } from '../farmer/GovernmentSchemesCard';
+import { canRecord, speak, stopSpeaking, useCanSpeak, useRecorder } from '../../lib/voice';
 
 type Msg =
   | { kind: 'q'; text: string; photo?: string }
@@ -60,6 +61,39 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
   const crop = farmView?.crop;
   const lang = (i18n.language || 'en').split('-')[0];
 
+  // Voice: a spoken question is transcribed and sent; its answer is read aloud.
+  const canSpeak = useCanSpeak(lang);
+  const [speaking, setSpeaking] = useState<AdvisoryAskResponse | null>(null);
+  const [transcribing, setTranscribing] = useState(false);
+  const askedByVoice = useRef(false);
+  const toggleSpeak = (res: AdvisoryAskResponse) => {
+    if (speaking === res) { stopSpeaking(); setSpeaking(null); return; }
+    if (speak(res.response, lang, () => setSpeaking((cur) => (cur === res ? null : cur)))) setSpeaking(res);
+  };
+  useEffect(() => () => stopSpeaking(), []);
+
+  const onRecorded = async (audio: Blob) => {
+    setTranscribing(true);
+    try {
+      const q = await transcribeVoice(audio, lang);
+      askedByVoice.current = true;
+      setTranscribing(false);
+      await ask(q);
+    } catch (e: any) {
+      setThread((t) => [...t, { kind: 'err', text: e.message, retry: () => onRecorded(audio) }]);
+    } finally {
+      setTranscribing(false);
+    }
+  };
+  const recorder = useRecorder(onRecorded);
+  const toggleMic = async () => {
+    if (recorder.recording) { recorder.stop(); return; }
+    stopSpeaking(); setSpeaking(null);
+    try { await recorder.start(); } catch {
+      setThread((th) => [...th, { kind: 'err', text: t('chat.micBlocked', 'Microphone is blocked. Allow microphone access for this site in your browser settings, then try again.'), retry: toggleMic }]);
+    }
+  };
+
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [thread, busy]);
 
   const ask = async (q: string, force = false) => {
@@ -73,6 +107,8 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
     setThread((t) => [...t, { kind: 'q', text: q }]);
     setText('');
     setBusy(true);
+    const byVoice = askedByVoice.current;
+    askedByVoice.current = false;
     try {
       const res = await askAdvisory({
         query: q,
@@ -88,6 +124,7 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
         history,
       });
       setThread((t) => [...t, { kind: 'a', res }]);
+      if (byVoice && speak(res.response, lang, () => setSpeaking((cur) => (cur === res ? null : cur)))) setSpeaking(res);
     } catch (e: any) {
       setThread((t) => [...t, { kind: 'err', text: e.message, retry: () => ask(q) }]);
     } finally {
@@ -188,6 +225,12 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
                       <span className={`min-h-8 py-1 px-3 rounded-full text-sm font-medium inline-flex items-center ${CONFIDENCE_TONE[m.res.confidence] || CONFIDENCE_TONE.insufficient}`}>
                         {t(CONFIDENCE_KEY[m.res.confidence] || 'chat.confInsufficient')}
                       </span>
+                      {canSpeak && (
+                        <button onClick={() => toggleSpeak(m.res)} aria-pressed={speaking === m.res}
+                          className={`h-8 px-3 rounded-full text-sm font-medium inline-flex items-center gap-1.5 ${speaking === m.res ? 'bg-brand text-white' : 'bg-tint text-brand hover:bg-ash'}`}>
+                          {speaking === m.res ? <><Square size={14} aria-hidden /> {t('chat.stopListening', 'Stop')}</> : <><Volume2 size={16} aria-hidden /> {t('chat.listen', 'Listen')}</>}
+                        </button>
+                      )}
                       {m.res.sources.slice(0, 4).map((s, k) => {
                         const label = `${s.title}${s.page ? `, p. ${s.page}` : ''}`;
                         const cls = 'h-8 max-w-full px-3 rounded-full bg-ash text-ink-soft text-sm inline-flex items-center gap-1.5 truncate';
@@ -225,6 +268,9 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
                 )}
               </li>
             ))}
+            {transcribing && (
+              <li className="flex items-center gap-2 text-ink-soft"><Loader2 size={18} className="animate-spin" /> {t('chat.understanding', 'Understanding your voice…')}</li>
+            )}
             {busy && (
               <li className="flex items-center gap-2 text-ink-soft"><Loader2 size={18} className="animate-spin" /> {t('chat.working', 'Working on it…')}</li>
             )}
@@ -240,10 +286,18 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
                 className="w-11 h-11 rounded-xl flex items-center justify-center text-brand hover:bg-ash disabled:opacity-50 shrink-0">
                 <Camera size={20} />
               </button>
+              {canRecord() && (
+                <button type="button" onClick={toggleMic} disabled={(busy || transcribing) && !recorder.recording}
+                  aria-label={recorder.recording ? t('chat.stopRecording', 'Stop and send') : t('chat.speak', 'Ask by voice')}
+                  aria-pressed={recorder.recording}
+                  className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 disabled:opacity-50 ${recorder.recording ? 'bg-bad text-white animate-pulse' : 'text-brand hover:bg-ash'}`}>
+                  {recorder.recording ? <Square size={18} /> : <Mic size={20} />}
+                </button>
+              )}
               <label htmlFor="advisor-q" className="sr-only">{t('chat.yourQuestion', 'Your question')}</label>
               <textarea id="advisor-q" rows={1} value={text} onChange={(e) => setText(e.target.value)}
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(text); } }}
-                placeholder={t('chat.askAbout', { crop: crop?.name.toLowerCase() || t('chat.yourCrop', 'your crop'), defaultValue: 'Ask about {{crop}}…' })}
+                placeholder={recorder.recording ? t('chat.listening', 'Listening…') : t('chat.askAbout', { crop: crop?.name.toLowerCase() || t('chat.yourCrop', 'your crop'), defaultValue: 'Ask about {{crop}}…' })}
                 className="flex-1 min-w-0 resize-none border-0 bg-transparent px-2 py-2.5 text-base max-h-32 focus:shadow-none" />
               <button type="submit" disabled={busy || !text.trim()} aria-label={t('chat.send', 'Send')}
                 className="w-11 h-11 rounded-xl bg-brand text-white flex items-center justify-center disabled:opacity-40 shrink-0">
