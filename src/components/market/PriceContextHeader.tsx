@@ -106,7 +106,7 @@ export const PriceContextHeader: React.FC<PriceContextHeaderProps> = ({
             </div>
           )}
 
-          {isThinWindow && reportsInWindow > 0 && (
+          {isThinWindow && (reportsInWindow ?? 0) > 0 && (
             <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-bold bg-amber-50 border border-amber-200 text-amber-800">
               <AlertCircle className="w-3.5 h-3.5 flex-shrink-0 text-amber-600" />
               <span>

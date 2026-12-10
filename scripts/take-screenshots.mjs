@@ -21,8 +21,13 @@ for (const [tab, name] of [['Advisor', 'advisor'], ['Prices', 'prices'], ['Weath
   await page.waitForTimeout(12_000);
   if (name === 'prices') {
     // Show a crop and state with plenty of recent mandi reports.
-    await page.locator('select').nth(0).selectOption({ label: 'Cotton' }).catch(() => {});
     await page.locator('select').nth(1).selectOption({ label: 'Gujarat' }).catch(() => {});
+    await page.waitForTimeout(4_000);
+    await page.locator('select').nth(0).selectOption({ label: 'Cotton' }).catch(() => {});
+    await page.waitForTimeout(4_000);
+    const mandi = page.getByPlaceholder('Search mandi...');
+    await mandi.fill('Rajkot');
+    await mandi.press('Enter');
     await page.waitForTimeout(12_000);
   }
   await shot(name);
