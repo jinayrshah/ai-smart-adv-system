@@ -50,7 +50,7 @@ class AgronomyReferenceRepository:
         """Return list of supported deep-advisory crop names."""
         if self._fixture_data:
             return sorted(list(self._fixture_data.keys()))
-        return ["Wheat", "Tomato", "Cotton", "Soybean", "Rice", "Maize"]
+        return ["Wheat", "Tomato", "Cotton", "Soybean", "Rice", "Maize", "Groundnut", "Onion", "Chilli", "Sugarcane"]
 
     def has_crop(self, crop: str) -> bool:
         crops = [c.lower() for c in self.get_supported_crops()]

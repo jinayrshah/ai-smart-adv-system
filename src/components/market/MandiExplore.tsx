@@ -3,7 +3,7 @@ import { fetchMarketSearch, MarketSearchResponse, MarketSearchResult } from "../
 import { Search, MapPin, TrendingUp, Clock, Loader2, Star, Globe, GitCompare } from "lucide-react";
 
 // The 6 deep-advisory crops (README §5 Q1) first, then popular explore-tier commodities
-const DEEP_CROPS = ["Wheat", "Tomato", "Cotton", "Soybean", "Rice", "Maize"];
+const DEEP_CROPS = ["Wheat", "Tomato", "Cotton", "Soybean", "Rice", "Maize", "Groundnut", "Onion", "Chilli", "Sugarcane"];
 const ALL_CROPS = [
   ...DEEP_CROPS,
   "Onion", "Potato", "Sugarcane", "Groundnut", "Mustard", "Chana (Gram)",

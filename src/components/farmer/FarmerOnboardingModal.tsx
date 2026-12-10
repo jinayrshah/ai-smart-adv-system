@@ -19,7 +19,7 @@ interface Props {
   required?: boolean;
 }
 
-const CROPS = ['Wheat', 'Rice', 'Cotton', 'Soybean', 'Maize', 'Tomato'];
+const CROPS = ['Wheat', 'Rice', 'Cotton', 'Soybean', 'Maize', 'Tomato', 'Groundnut', 'Onion', 'Chilli', 'Sugarcane'];
 const currentSeason = () => { const m = new Date().getMonth() + 1; return m >= 6 && m <= 10 ? 'kharif' : m >= 3 && m <= 5 ? 'zaid' : 'rabi'; };
 const SOIL_TYPES = ['Black (काली)', 'Alluvial (जलोढ़)', 'Red (लाल)', 'Loamy (दोमट)', 'Sandy loam (बलुई दोमट)', 'Clay loam (चिकनी दोमट)'];
 // Labels come from the farm.* locale keys (irr_*, season_*, fit_*).
@@ -442,7 +442,7 @@ export const FarmerOnboardingModal: React.FC<Props> = ({
                 return (
                   <button key={c} type="button" role="radio" aria-checked={crop === c} onClick={() => setCrop(c)}
                     className={`min-h-14 px-3 py-2 rounded-xl text-left transition-colors ${crop === c ? 'bg-brand text-white' : 'bg-ash text-ink hover:bg-tint'}`}>
-                    <span className="block font-semibold">{c}</span>
+                    <span className="block font-semibold">{t(`crops.${c.toLowerCase()}`, c)}</span>
                     {fit && (
                       <span className={`block text-sm ${crop === c ? 'text-white/85' : offSeason ? 'text-ink-muted' : VERDICT[f!.verdict].cls}`}>
                         {offSeason ? t('setup.offSeason', 'Not a usual crop this season') : t(VERDICT[f!.verdict].label)}

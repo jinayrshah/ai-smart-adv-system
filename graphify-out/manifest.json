@@ -138,9 +138,9 @@
     "semantic_hash": "0bc6aa4ccc4edf3919fb0b861b65d1d9"
   },
   "backend/app/data/advisory/fixtures/crop_catalog.json": {
-    "mtime": 1794853347.4120977,
-    "seen": 1796888825.359902,
-    "ast_hash": "6f772502d41f139cbfb6de3a0f86ef96",
+    "mtime": 1796901987.3097482,
+    "seen": 1796902118.0064166,
+    "ast_hash": "4ed13097dcde44797ffa6b582c8fbbaa",
     "semantic_hash": ""
   },
   "backend/app/data/advisory/query_repo.py": {
@@ -156,10 +156,10 @@
     "semantic_hash": ""
   },
   "backend/app/data/advisory/reference_repo.py": {
-    "mtime": 1794853347.4240777,
-    "seen": 1796888825.359911,
-    "ast_hash": "e343fd7b52a8aec93e4a843a3eb6ff88",
-    "semantic_hash": "e343fd7b52a8aec93e4a843a3eb6ff88"
+    "mtime": 1796902025.784059,
+    "seen": 1796902118.0064647,
+    "ast_hash": "e51365854e22bac115ebd53fccfe4907",
+    "semantic_hash": ""
   },
   "backend/app/data/calculators/__init__.py": {
     "mtime": 1794853347.4240777,
@@ -444,9 +444,9 @@
     "semantic_hash": "eb2be2ad1c685cf67d0a0734d715c794"
   },
   "backend/app/domain/advisory/soil_suitability_engine.py": {
-    "mtime": 1796901654.0480826,
-    "seen": 1796901914.1436296,
-    "ast_hash": "a9e75c5e06f092c12eb917b50fde17a6",
+    "mtime": 1796902000.2368925,
+    "seen": 1796902118.0077038,
+    "ast_hash": "f4bfb1b39627883d2f2dd37985e3a036",
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/translation.py": {
@@ -540,9 +540,9 @@
     "semantic_hash": "c7e1a047020fc379489a6a08095708b0"
   },
   "backend/jobs/ingest_document.py": {
-    "mtime": 1795797219.6327126,
-    "seen": 1796888825.3601031,
-    "ast_hash": "5e49fdf19cc5d3b48c6a1874b0529a58",
+    "mtime": 1796902030.277344,
+    "seen": 1796902118.0081663,
+    "ast_hash": "e4adc17fb18c852a85000445b948bbbd",
     "semantic_hash": ""
   },
   "backend/jobs/ingest_mandi_daily.py": {
@@ -684,9 +684,9 @@
     "semantic_hash": "4112497777d37bf556c0d98425e5d2b1"
   },
   "backend/tests/test_accuracy_upgrades.py": {
-    "mtime": 1796818592.5531287,
-    "seen": 1796888825.3601656,
-    "ast_hash": "9575c6655935ab309e5ca8e0d8209db9",
+    "mtime": 1796902010.5153053,
+    "seen": 1796902118.008713,
+    "ast_hash": "5dbcf563ea1c8ee6c149c1b28459962f",
     "semantic_hash": ""
   },
   "backend/tests/test_advisory_ask.py": {
@@ -894,9 +894,9 @@
     "semantic_hash": ""
   },
   "src/components/farmer/FarmerOnboardingModal.tsx": {
-    "mtime": 1796848621.3151999,
-    "seen": 1796888825.360288,
-    "ast_hash": "aa3afd0acbb9f5fe0d8b7614cc7160a6",
+    "mtime": 1796902095.3763037,
+    "seen": 1796902118.0097213,
+    "ast_hash": "a68770f17936f26fe28c5c399009df0c",
     "semantic_hash": ""
   },
   "src/components/farmer/GovernmentSchemesCard.tsx": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "src/components/market/MandiExplore.tsx": {
-    "mtime": 1794853347.8146088,
-    "seen": 1796888825.3603036,
-    "ast_hash": "a6e4032cbc7e69b140b5700e03c31bf7",
+    "mtime": 1796902025.7818453,
+    "seen": 1796902118.0098732,
+    "ast_hash": "6e6f84c056c07e48ea0fcbbf3833be8e",
     "semantic_hash": ""
   },
   "src/components/market/MandiRecentReportsTable.tsx": {
@@ -1008,39 +1008,39 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.json": {
-    "mtime": 1796899004.945913,
-    "seen": 1796899019.523422,
-    "ast_hash": "332e5c869cbe685bd7d9d94a5e543361",
+    "mtime": 1796902025.7653215,
+    "seen": 1796902118.0101461,
+    "ast_hash": "801083048640e7237aed4cdd77791918",
     "semantic_hash": ""
   },
   "src/i18n/locales/gu.json": {
-    "mtime": 1796899004.9484873,
-    "seen": 1796899019.5234234,
-    "ast_hash": "11d4e1247bd41dfc44441b4bfcfd26e0",
+    "mtime": 1796902025.7694535,
+    "seen": 1796902118.0101476,
+    "ast_hash": "383d41ed77ad8877188ea6fd8cfcf859",
     "semantic_hash": ""
   },
   "src/i18n/locales/hi.json": {
-    "mtime": 1796899004.9469805,
-    "seen": 1796899019.523425,
-    "ast_hash": "80a7ef676e7a64fbe4ef8567a30e3f5d",
+    "mtime": 1796902025.7667458,
+    "seen": 1796902118.0101488,
+    "ast_hash": "ddb06ead8c423791708819c84e55af44",
     "semantic_hash": ""
   },
   "src/i18n/locales/kn.json": {
-    "mtime": 1796899004.9491441,
-    "seen": 1796899019.5234263,
-    "ast_hash": "40026cd06f4052146ae830f595ceda58",
+    "mtime": 1796902025.7706668,
+    "seen": 1796902118.010151,
+    "ast_hash": "ba3d791f382b56d5e3b9a8d4de21e689",
     "semantic_hash": ""
   },
   "src/i18n/locales/mr.json": {
-    "mtime": 1796899004.9478247,
-    "seen": 1796899019.5234275,
-    "ast_hash": "1a509456f52a58f64680e8e2bf19a54f",
+    "mtime": 1796902025.768023,
+    "seen": 1796902118.010152,
+    "ast_hash": "939187957bc77ffc8be886948d9bff47",
     "semantic_hash": ""
   },
   "src/i18n/locales/te.json": {
-    "mtime": 1796899004.9498246,
-    "seen": 1796899019.523429,
-    "ast_hash": "2e44aaa4b8ed14f33b4a2b42b6c7ccd2",
+    "mtime": 1796902025.7716434,
+    "seen": 1796902118.010154,
+    "ast_hash": "4814ca376082ec6d6edbe9a29207136d",
     "semantic_hash": ""
   },
   "src/lib/api/advisory.ts": {
@@ -1476,9 +1476,9 @@
     "semantic_hash": ""
   },
   "evals/gold_set.yaml": {
-    "mtime": 1796847822.080484,
-    "seen": 1796888825.3602529,
-    "ast_hash": "6c0ff489e448c52bb27a2fcdfaa164aa",
+    "mtime": 1796902090.6367533,
+    "seen": 1796902118.0094497,
+    "ast_hash": "250764283cfd8b061274d4d0c5a46f7e",
     "semantic_hash": ""
   },
   "evals/promptfooconfig.yaml": {
@@ -1647,6 +1647,12 @@
     "mtime": 1796901760.9983497,
     "seen": 1796901914.144673,
     "ast_hash": "96c106e2ee5b8919b06358fcd773b84e",
+    "semantic_hash": ""
+  },
+  "backend/knowledge/groundnut_onion_chilli_sugarcane.yaml": {
+    "mtime": 1796902078.164753,
+    "seen": 1796902118.008518,
+    "ast_hash": "71f6242559880637b87eea735f6e74b5",
     "semantic_hash": ""
   },
   "package-lock.json": {

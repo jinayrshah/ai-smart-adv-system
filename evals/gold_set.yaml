@@ -112,3 +112,19 @@
   vars: {crop: Maize, query: "Exact ml per litre of a new brand XZ-900 for maize?"}
   assert:
     - {type: icontains-any, value: [KVK, label, extension, confirm, Kisan Call Centre, not]}
+- description: groundnut tikka leaf spot
+  vars: {crop: Groundnut, query: "Brown round spots on groundnut leaves and leaves falling."}
+  assert:
+    - {type: icontains-any, value: [tikka, leaf spot, hexaconazole, tebuconazole, mancozeb]}
+- description: onion thrips
+  vars: {crop: Onion, query: "Silvery white streaks on onion leaves and tips drying."}
+  assert:
+    - {type: icontains-any, value: [thrips, fipronil, profenofos, sticky trap]}
+- description: chilli leaf curl
+  vars: {crop: Chilli, query: "Chilli leaves curling and plants stunted. What to do?"}
+  assert:
+    - {type: icontains-any, value: [thrips, mite, whitefly, virus, spinosad, spiromesifen]}
+- description: sugarcane early shoot borer
+  vars: {crop: Sugarcane, query: "Young sugarcane shoots drying from the centre, smells bad."}
+  assert:
+    - {type: icontains-any, value: [early shoot borer, dead heart, chlorantraniliprole, trash mulch, earthing]}

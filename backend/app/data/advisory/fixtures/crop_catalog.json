@@ -534,6 +534,336 @@
         "max": 800,
         "source": "FAO Land & Water, Crop Water Information (seasonal crop water requirement range, mm)"
       }
+    },
+    "Groundnut": {
+      "gdd_base_c": 10.0,
+      "source": "ICAR-DGR Junagadh Groundnut Package of Practices & TNAU Agritech",
+      "stages": [
+        {
+          "stage_order": 1,
+          "stage_name": "Germination & Emergence",
+          "gdd_cumulative_at_stage_end": 170.0,
+          "typical_days_fallback": 10,
+          "kc": 0.4,
+          "source": "ICAR-DGR Junagadh Groundnut Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 2,
+          "stage_name": "Vegetative Growth",
+          "gdd_cumulative_at_stage_end": 500.0,
+          "typical_days_fallback": 30,
+          "kc": 0.7,
+          "source": "ICAR-DGR Junagadh Groundnut Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 3,
+          "stage_name": "Flowering & Pegging",
+          "gdd_cumulative_at_stage_end": 850.0,
+          "typical_days_fallback": 50,
+          "kc": 1.05,
+          "source": "ICAR-DGR Junagadh Groundnut Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 4,
+          "stage_name": "Pod Development",
+          "gdd_cumulative_at_stage_end": 1500.0,
+          "typical_days_fallback": 90,
+          "kc": 1.15,
+          "source": "ICAR-DGR Junagadh Groundnut Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 5,
+          "stage_name": "Pod Maturity & Harvest",
+          "gdd_cumulative_at_stage_end": 1950.0,
+          "typical_days_fallback": 115,
+          "kc": 0.6,
+          "source": "ICAR-DGR Junagadh Groundnut Package of Practices & FAO-56"
+        }
+      ],
+      "soil": {
+        "ideal_soil_types": [
+          "Sandy Loam (बलुई दोमट)",
+          "Red Soil (लाल मिट्टी)",
+          "Loamy (दोमट)",
+          "Alluvial (जलोढ़ मिट्टी)"
+        ],
+        "ideal_ph_min": 6.0,
+        "ideal_ph_max": 7.5,
+        "notes": "Light, well-drained, friable soils let pegs enter and pods be lifted cleanly. Heavy clay hardens and traps pods; waterlogging causes pod rot. Apply gypsum at pegging for pod filling.",
+        "source": "ICAR-DGR Junagadh Groundnut Package of Practices"
+      },
+      "climate": {
+        "ideal_temp_min_c": 20.0,
+        "ideal_temp_max_c": 30.0,
+        "ideal_humidity_min_pct": 50.0,
+        "ideal_humidity_max_pct": 80.0,
+        "notes": "Warm crop; growth slows below 18 °C and pegging suffers above 33 °C. Needs a dry spell at harvest.",
+        "source": "ICAR-DGR Junagadh Agronomy Advisory"
+      },
+      "fao56_water": {
+        "root_depth_min_m": 0.5,
+        "root_depth_max_m": 1.0,
+        "depletion_fraction_p": 0.5,
+        "source": "FAO Irrigation and Drainage Paper 56, Table 22 (max effective rooting depth Zr, soil water depletion fraction p)"
+      },
+      "seasons": {
+        "values": [
+          "kharif",
+          "rabi",
+          "zaid"
+        ],
+        "source": "DA&FW / Directorate of Economics & Statistics crop calendar of major crops (general sowing seasons; local KVK calendars vary)"
+      },
+      "seasonal_water_mm": {
+        "min": 500,
+        "max": 700,
+        "source": "FAO Land & Water, Crop Water Information (seasonal crop water requirement range, mm)"
+      }
+    },
+    "Onion": {
+      "gdd_base_c": 6.0,
+      "source": "ICAR-DOGR Rajgurunagar Onion Package of Practices",
+      "stages": [
+        {
+          "stage_order": 1,
+          "stage_name": "Transplant Establishment",
+          "gdd_cumulative_at_stage_end": 210.0,
+          "typical_days_fallback": 15,
+          "kc": 0.7,
+          "source": "ICAR-DOGR Rajgurunagar Onion Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 2,
+          "stage_name": "Vegetative (Leaf) Growth",
+          "gdd_cumulative_at_stage_end": 630.0,
+          "typical_days_fallback": 45,
+          "kc": 0.85,
+          "source": "ICAR-DOGR Rajgurunagar Onion Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 3,
+          "stage_name": "Bulb Initiation",
+          "gdd_cumulative_at_stage_end": 980.0,
+          "typical_days_fallback": 70,
+          "kc": 1.05,
+          "source": "ICAR-DOGR Rajgurunagar Onion Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 4,
+          "stage_name": "Bulb Development",
+          "gdd_cumulative_at_stage_end": 1540.0,
+          "typical_days_fallback": 110,
+          "kc": 1.05,
+          "source": "ICAR-DOGR Rajgurunagar Onion Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 5,
+          "stage_name": "Maturity (Neck Fall) & Harvest",
+          "gdd_cumulative_at_stage_end": 1820.0,
+          "typical_days_fallback": 130,
+          "kc": 0.75,
+          "source": "ICAR-DOGR Rajgurunagar Onion Package of Practices & FAO-56"
+        }
+      ],
+      "soil": {
+        "ideal_soil_types": [
+          "Loamy (दोमट)",
+          "Sandy Loam (बलुई दोमट)",
+          "Alluvial (जलोढ़ मिट्टी)",
+          "Clay Loam (चिकनी दोमट)"
+        ],
+        "ideal_ph_min": 6.0,
+        "ideal_ph_max": 7.5,
+        "notes": "Friable, well-drained soil with good organic matter. Shallow roots need frequent light irrigation; stop irrigation 10-15 days before harvest for good storage.",
+        "source": "ICAR-DOGR Rajgurunagar Onion Package of Practices"
+      },
+      "climate": {
+        "ideal_temp_min_c": 13.0,
+        "ideal_temp_max_c": 28.0,
+        "ideal_humidity_min_pct": 40.0,
+        "ideal_humidity_max_pct": 70.0,
+        "notes": "Cool weather for leaf growth and warmer, longer days for bulbing. High humidity and rain favour purple blotch and thrips damage.",
+        "source": "ICAR-DOGR Rajgurunagar Agronomy Advisory"
+      },
+      "fao56_water": {
+        "root_depth_min_m": 0.3,
+        "root_depth_max_m": 0.6,
+        "depletion_fraction_p": 0.3,
+        "source": "FAO Irrigation and Drainage Paper 56, Table 22 (max effective rooting depth Zr, soil water depletion fraction p)"
+      },
+      "seasons": {
+        "values": [
+          "kharif",
+          "rabi"
+        ],
+        "source": "DA&FW / Directorate of Economics & Statistics crop calendar of major crops (general sowing seasons; local KVK calendars vary)"
+      },
+      "seasonal_water_mm": {
+        "min": 350,
+        "max": 550,
+        "source": "FAO Land & Water, Crop Water Information (seasonal crop water requirement range, mm)"
+      }
+    },
+    "Chilli": {
+      "gdd_base_c": 10.0,
+      "source": "ICAR-IIHR Bengaluru Chilli Package of Practices & TNAU Agritech",
+      "stages": [
+        {
+          "stage_order": 1,
+          "stage_name": "Transplant Establishment",
+          "gdd_cumulative_at_stage_end": 320.0,
+          "typical_days_fallback": 20,
+          "kc": 0.6,
+          "source": "ICAR-IIHR Bengaluru Chilli Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 2,
+          "stage_name": "Vegetative Growth",
+          "gdd_cumulative_at_stage_end": 800.0,
+          "typical_days_fallback": 50,
+          "kc": 0.8,
+          "source": "ICAR-IIHR Bengaluru Chilli Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 3,
+          "stage_name": "Flowering & Fruit Set",
+          "gdd_cumulative_at_stage_end": 1280.0,
+          "typical_days_fallback": 80,
+          "kc": 1.05,
+          "source": "ICAR-IIHR Bengaluru Chilli Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 4,
+          "stage_name": "Fruit Development & Pickings",
+          "gdd_cumulative_at_stage_end": 2400.0,
+          "typical_days_fallback": 150,
+          "kc": 1.05,
+          "source": "ICAR-IIHR Bengaluru Chilli Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 5,
+          "stage_name": "Final Pickings & Crop End",
+          "gdd_cumulative_at_stage_end": 2700.0,
+          "typical_days_fallback": 170,
+          "kc": 0.9,
+          "source": "ICAR-IIHR Bengaluru Chilli Package of Practices & FAO-56"
+        }
+      ],
+      "soil": {
+        "ideal_soil_types": [
+          "Loamy (दोमट)",
+          "Black Cotton (काली मिट्टी)",
+          "Red Soil (लाल मिट्टी)",
+          "Sandy Loam (बलुई दोमट)"
+        ],
+        "ideal_ph_min": 6.0,
+        "ideal_ph_max": 7.5,
+        "notes": "Well-drained soil is essential; even short waterlogging causes wilt and flower drop. Raised beds help on heavy soils.",
+        "source": "ICAR-IIHR Bengaluru Chilli Package of Practices"
+      },
+      "climate": {
+        "ideal_temp_min_c": 20.0,
+        "ideal_temp_max_c": 30.0,
+        "ideal_humidity_min_pct": 50.0,
+        "ideal_humidity_max_pct": 75.0,
+        "notes": "Flowers and young fruits drop above 35 °C or below 15 °C. Warm humid weather favours anthracnose (fruit rot) and leaf curl spread by thrips and whitefly.",
+        "source": "ICAR-IIHR Bengaluru Agronomy Advisory"
+      },
+      "fao56_water": {
+        "root_depth_min_m": 0.5,
+        "root_depth_max_m": 1.0,
+        "depletion_fraction_p": 0.3,
+        "source": "FAO Irrigation and Drainage Paper 56, Table 22 (max effective rooting depth Zr, soil water depletion fraction p)"
+      },
+      "seasons": {
+        "values": [
+          "kharif",
+          "rabi"
+        ],
+        "source": "DA&FW / Directorate of Economics & Statistics crop calendar of major crops (general sowing seasons; local KVK calendars vary)"
+      },
+      "seasonal_water_mm": {
+        "min": 600,
+        "max": 900,
+        "source": "FAO Land & Water, Crop Water Information (seasonal crop water requirement range, mm)"
+      }
+    },
+    "Sugarcane": {
+      "gdd_base_c": 12.0,
+      "source": "ICAR-SBI Coimbatore & ICAR-IISR Lucknow Sugarcane Package of Practices",
+      "stages": [
+        {
+          "stage_order": 1,
+          "stage_name": "Germination",
+          "gdd_cumulative_at_stage_end": 455.0,
+          "typical_days_fallback": 35,
+          "kc": 0.4,
+          "source": "ICAR-IISR Lucknow Sugarcane Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 2,
+          "stage_name": "Tillering",
+          "gdd_cumulative_at_stage_end": 1560.0,
+          "typical_days_fallback": 120,
+          "kc": 0.75,
+          "source": "ICAR-IISR Lucknow Sugarcane Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 3,
+          "stage_name": "Grand Growth",
+          "gdd_cumulative_at_stage_end": 3510.0,
+          "typical_days_fallback": 270,
+          "kc": 1.25,
+          "source": "ICAR-IISR Lucknow Sugarcane Package of Practices & FAO-56"
+        },
+        {
+          "stage_order": 4,
+          "stage_name": "Maturity & Ripening",
+          "gdd_cumulative_at_stage_end": 4680.0,
+          "typical_days_fallback": 360,
+          "kc": 0.75,
+          "source": "ICAR-IISR Lucknow Sugarcane Package of Practices & FAO-56"
+        }
+      ],
+      "soil": {
+        "ideal_soil_types": [
+          "Loamy (दोमट)",
+          "Clay Loam (चिकनी दोमट)",
+          "Black Cotton (काली मिट्टी)",
+          "Alluvial (जलोढ़ मिट्टी)"
+        ],
+        "ideal_ph_min": 6.5,
+        "ideal_ph_max": 7.5,
+        "notes": "Deep, fertile, well-drained soil that holds water. Tolerates pH 5.5-8.5 but yields fall on saline or waterlogged land.",
+        "source": "ICAR-IISR Lucknow Sugarcane Package of Practices"
+      },
+      "climate": {
+        "ideal_temp_min_c": 20.0,
+        "ideal_temp_max_c": 35.0,
+        "ideal_humidity_min_pct": 55.0,
+        "ideal_humidity_max_pct": 85.0,
+        "notes": "Warm, humid weather for growth; cool, dry, sunny weather in the ripening months raises sugar recovery. Frost damages buds.",
+        "source": "ICAR-SBI Coimbatore Agronomy Advisory"
+      },
+      "fao56_water": {
+        "root_depth_min_m": 1.2,
+        "root_depth_max_m": 2.0,
+        "depletion_fraction_p": 0.65,
+        "source": "FAO Irrigation and Drainage Paper 56, Table 22 (max effective rooting depth Zr, soil water depletion fraction p)"
+      },
+      "seasons": {
+        "values": [
+          "kharif",
+          "rabi",
+          "zaid"
+        ],
+        "source": "DA&FW / Directorate of Economics & Statistics crop calendar of major crops (general sowing seasons; local KVK calendars vary)"
+      },
+      "seasonal_water_mm": {
+        "min": 1500,
+        "max": 2500,
+        "source": "FAO Land & Water, Crop Water Information (seasonal crop water requirement range, mm)"
+      }
     }
   }
 }
