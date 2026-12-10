@@ -9,8 +9,9 @@ jobs:
     steps:
       - env: { KEY: "${{ secrets.DATA_GOV_IN_KEY }}" }
         run: |
+          getent hosts api.data.gov.in; curl -sS -o /dev/null -w "data.gov.in home %{http_code}\n" --max-time 30 https://data.gov.in/ || true
           U=https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070
           for q in "limit=10" "limit=100&filters%5Bstate.keyword%5D=Gujarat&filters%5Bcommodity%5D=Cotton" "limit=1000&filters%5Bstate.keyword%5D=Gujarat&filters%5Bcommodity%5D=Cotton" "limit=1000&filters%5Bstate%5D=Gujarat&filters%5Bcommodity%5D=Cotton"; do
-            curl -s -o out.json -w "%{http_code} %{time_total}s " --max-time 120 "$U?api-key=$KEY&format=json&$q" || echo -n "curl-fail "
+            curl -sS -o out.json -w "%{http_code} %{time_total}s " --max-time 120 "$U?api-key=$KEY&format=json&$q" || echo -n "curl-fail "
             python3 -c "import json;d=json.load(open('out.json'));print('total',d.get('total'),'count',d.get('count'),'first',(d.get('records') or [{}])[0].get('arrival_date'))" 2>/dev/null || echo "not json"
           done
