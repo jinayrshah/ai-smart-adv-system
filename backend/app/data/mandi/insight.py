@@ -16,7 +16,7 @@ import logging
 import re
 from typing import Any
 
-from app.core.gemini import generate_text
+from app.core.llm import generate_text
 from app.domain.advisory.audit import audit_number_grounding
 
 logger = logging.getLogger(__name__)

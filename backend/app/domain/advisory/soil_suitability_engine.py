@@ -32,7 +32,7 @@ def check_soil_suitability(
         for ideal in ref.ideal_soil_types:
             # Match English or Hindi keywords (e.g. 'loamy', 'black cotton', 'clay')
             ideal_clean = ideal.lower().strip()
-            if any(term in st_clean for term in ideal_clean.replace("(", " ").replace(")", " ").split() if len(term) > 3):
+            if any(term in st_clean for term in ideal_clean.replace("(", " ").replace(")", " ").split() if len(term) >= 3 and term != "soil"):
                 matched = True
                 break
             if ideal_clean in st_clean or st_clean in ideal_clean:

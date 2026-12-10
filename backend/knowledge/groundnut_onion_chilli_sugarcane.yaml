@@ -1,0 +1,67 @@
+# Crop-protection and nutrient passages for the four crops added in Phase 6
+# (groundnut, onion, chilli, sugarcane). Summarised from public ICAR institute
+# packages of practices (DGR Junagadh, DOGR Rajgurunagar, IIHR Bengaluru, IISR Lucknow,
+# SBI Coimbatore) and the TNAU Agritech portal. Doses follow CIB&RC label claims.
+# A KVK scientist should review before this is treated as final.
+
+documents:
+  - title: "Groundnut: Pests, Diseases and Gypsum"
+    doc_type: disease_treatment
+    crop: Groundnut
+    source_url: "https://dgr.icar.gov.in"
+    license_note: "Summary of public ICAR-DGR / SAU guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Tikka leaf spot of groundnut (early and late leaf spot). Symptoms: round brown spots on leaves from about 30 to 40 days, later dark brown to black spots on both sides; leaves fall early and pods stay small. Control: remove volunteer plants and crop residue, and when spots first appear spray hexaconazole 5 EC at 2 ml per litre, or tebuconazole 25.9 EC at 1 ml per litre, or mancozeb 75 WP at 2 g per litre; repeat after 15 days if needed.
+      - |
+        Stem rot and collar rot of groundnut. Plants wilt and the stem near the soil has white cottony fungus with mustard-seed-like bodies (stem rot), or seedlings collapse with a black rot at the collar (collar rot). Management: treat seed with Trichoderma viride at 4 g per kg, apply 2.5 kg Trichoderma mixed with 100 kg FYM per hectare at sowing, avoid waterlogging, and rotate with cereals.
+      - |
+        Leaf miner and tobacco caterpillar (Spodoptera) in groundnut. Leaf miner larvae make brown blotches and fold leaflets; Spodoptera caterpillars feed at night and can strip leaves. Use pheromone traps (5 per hectare) and light traps to monitor, collect and destroy egg masses, sow a border of castor or sunflower as a trap crop, spray Spodoptera NPV at 250 larval equivalents per hectare in the evening, and if damage is heavy use a chemical registered for groundnut as advised by the KVK.
+      - |
+        Gypsum and calcium for groundnut pods. Groundnut pods take calcium directly from the soil around them, so low calcium gives empty pods ("pops"). Apply gypsum at 400 to 500 kg per hectare at flowering and pegging (about 40 to 45 days after sowing), placed near the plant base and followed by light earthing up, so the pegs can enter loose soil. Do not earth up or disturb the soil after pegging has finished.
+  - title: "Onion: Thrips, Purple Blotch and Storage"
+    doc_type: disease_treatment
+    crop: Onion
+    source_url: "https://dogr.icar.gov.in"
+    license_note: "Summary of public ICAR-DOGR guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Onion thrips. Tiny insects hide inside the leaf whorl and scrape the leaves, giving silvery-white streaks; tips curl and dry and bulbs stay small. Thrips also open the way for purple blotch. Economic threshold: about 30 thrips per plant. Control: grow a border of 2 rows of maize or wheat, use blue sticky traps, and spray fipronil 5 SC at 1.5 ml per litre or profenofos 50 EC at 1 ml per litre with a sticker, alternating chemicals between sprays.
+      - |
+        Purple blotch and Stemphylium blight of onion. Small white sunken spots on leaves grow into purple patches with yellow edges (purple blotch), or yellow-brown streaks from the leaf tip (Stemphylium); both spread fast in humid, rainy weather. Control: spray mancozeb 75 WP at 2.5 g per litre as protection, and once disease appears spray tebuconazole 25.9 EC at 1 ml per litre or hexaconazole 5 EC at 1 ml per litre, with a sticker, 2 to 3 times at 10 to 15 day intervals.
+      - |
+        Onion harvest and storage. Stop irrigation 10 to 15 days before harvest. Harvest when 50 to 75% of the tops have fallen over (neck fall). Cure bulbs in a windrow in the field for 3 to 5 days with leaves covering the bulbs, then cut the tops leaving 2 to 2.5 cm of neck and dry in shade for 10 to 15 days. Store in well-ventilated bottom-and-side ventilated structures; remove sprouted and rotten bulbs. Excess nitrogen late in the crop causes thick necks and poor storage.
+  - title: "Chilli: Leaf Curl, Thrips, Mites, Fruit Borer and Fruit Rot"
+    doc_type: disease_treatment
+    crop: Chilli
+    source_url: "https://iihr.res.in"
+    license_note: "Summary of public ICAR-IIHR / SAU guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Leaf curl in chilli has three common causes. Thrips make leaves curl upward with a boat shape and silvery scars; yellow mites make leaves curl downward, become narrow and leathery with stunted shoots; and whitefly-borne leaf curl virus gives puckered, crinkled, small leaves on stunted plants. Check the underside of leaves with a hand lens to tell them apart before spraying.
+      - |
+        Managing chilli thrips and mites: raise the nursery under 40-mesh insect net, grow 2 border rows of maize, use blue sticky traps for thrips. For thrips spray spinosad 45 SC at 0.3 ml per litre or fipronil 5 SC at 1.5 ml per litre; for yellow mites spray spiromesifen 22.9 SC at 1 ml per litre or wettable sulphur 80 WP at 3 g per litre. Virus-infected plants cannot be cured: uproot and destroy them early and control whitefly.
+      - |
+        Chilli fruit borer (Helicoverpa) and fruit rot. Fruit borer larvae bore round holes in green fruits. Use pheromone traps at 5 per hectare, collect and destroy damaged fruits, and spray emamectin benzoate 5 SG at 0.4 g per litre if damage exceeds 5% of fruits. Fruit rot or die-back (anthracnose) shows as sunken dark spots on ripening fruits and drying of twigs from the tip; spray azoxystrobin 23 SC at 1 ml per litre or propiconazole 25 EC at 1 ml per litre, and pick and destroy infected fruits.
+      - |
+        Flower and fruit drop in chilli is mostly due to stress, not disease: very high (above 35 °C) or low (below 15 °C) temperature, irregular irrigation, or waterlogging. Irrigate lightly and regularly, avoid water standing near plants, and a spray of NAA (planofix) at 10 to 20 ppm at flowering can reduce drop.
+  - title: "Sugarcane: Borers, Woolly Aphid, Red Rot and Ratoon Care"
+    doc_type: disease_treatment
+    crop: Sugarcane
+    source_url: "https://iisr.icar.gov.in"
+    license_note: "Summary of public ICAR-IISR / ICAR-SBI guidance; doses per CIB&RC label"
+    version_tag: "KhetMitra-KB-2026.12"
+    passages:
+      - |
+        Early shoot borer in sugarcane. In the first 3 months the central shoot of young tillers dries ("dead heart") and pulls out with a bad smell; small holes are seen near the base. Management: plant early, cover the setts after planting with trash mulch, do light earthing up at 45 days, keep the field irrigated in hot dry weather, remove and destroy dead hearts, and if damage exceeds 15% drench chlorantraniliprole 18.5 SC at 375 ml per hectare in 1000 litres of water along the rows.
+      - |
+        Top borer and internode borer of sugarcane. Top borer causes a dead heart in grown cane with a bunchy top and red streaks on the midrib; internode borer bores into the stalk. Release the egg parasitoid Trichogramma chilonis at 50,000 per hectare every 10 days from the fourth month, set pheromone traps, and remove late shoots and water shoots.
+      - |
+        White woolly aphid and pyrilla in sugarcane. White woolly aphid forms white cottony colonies under leaves, with sooty mould; pyrilla hoppers suck sap and leaves turn yellow with sooty mould. Both are usually kept down by natural enemies (Dipha moth and Micromus for woolly aphid; the parasite Epiricania for pyrilla), so avoid broad-spectrum sprays, release or conserve these enemies, and remove heavily infested lower leaves.
+      - |
+        Red rot of sugarcane. Leaves yellow and dry from the top, and when the cane is split the inside is red with white cross bands and a sour smell. There is no cure in a standing crop. Prevent it by planting a red-rot resistant variety recommended for your area, using setts only from healthy fields, dipping setts in carbendazim 50 WP at 1 g per litre for 15 minutes, uprooting and burning affected clumps, and not taking a ratoon from an infected field.
+      - |
+        Sugarcane ratoon care. After harvest, cut stubbles at ground level, remove gaps by planting extra setts, break the ridge sides (off-barring), spread the trash as mulch instead of burning it, and apply 25% more nitrogen to the ratoon than to the plant crop in split doses. Irrigate soon after stubble shaving.

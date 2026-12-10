@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     # Model ids live in config (Architecture_Advisory.md §20: models get deprecated on a
     # schedule). The first model is tried first; the rest are fallbacks on 404/429/5xx.
     GEMINI_MODEL: str = "gemini-flash-lite-latest"
-    GEMINI_FALLBACK_MODELS: str = "gemini-3-flash-preview"
+    GEMINI_FALLBACK_MODELS: str = "gemini-flash-latest"
     GEMINI_EMBEDDING_MODEL: str = "gemini-embedding-001"
 
     # Disease model (Architecture_Advisory.md §22)
@@ -102,7 +102,7 @@ class Settings(BaseSettings):
             m = m.strip()
             if m and m not in models:
                 models.append(m)
-        return models or ["gemini-3.8-flash"]
+        return models or ["gemini-flash-latest"]
 
 
 @lru_cache()

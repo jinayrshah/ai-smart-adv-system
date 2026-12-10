@@ -19,7 +19,7 @@ from app.schemas.rag import RagDocumentCreate
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
 logger = logging.getLogger(__name__)
 
-SUPPORTED_CROPS = ["Wheat", "Tomato", "Cotton", "Soybean", "Rice", "Maize"]
+SUPPORTED_CROPS = ["Wheat", "Tomato", "Cotton", "Soybean", "Rice", "Maize", "Groundnut", "Onion", "Chilli", "Sugarcane"]
 
 
 def extract_text_per_page(pdf_path: str, max_pages: int | None = None) -> list[tuple[int, str]]:

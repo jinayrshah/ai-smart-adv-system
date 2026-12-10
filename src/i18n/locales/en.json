@@ -326,7 +326,11 @@
     "cotton": "Cotton",
     "soybean": "Soybean",
     "maize": "Maize",
-    "tomato": "Tomato"
+    "tomato": "Tomato",
+    "groundnut": "Groundnut",
+    "onion": "Onion",
+    "chilli": "Chilli",
+    "sugarcane": "Sugarcane"
   },
   "wx": {
     "noLocation": "Add your farm location to see its weather.",

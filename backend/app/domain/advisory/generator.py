@@ -3,7 +3,7 @@ Advisory Generation Engine.
 Architecture_Advisory.md §12, §15, §17.
 
 Brings together agronomy engines, RAG retrieval, prompt construction, Gemini
-inference (via the shared app.core.gemini client), safety refusal templates and the
+inference (via the shared app.core.llm client), safety refusal templates and the
 post-generation number-grounding audit.
 
 Language rule (README §8 / Architecture §15): the model always reasons and answers in
@@ -18,7 +18,7 @@ import logging
 import re
 from typing import Any
 
-from app.core.gemini import generate_text
+from app.core.llm import generate_text
 from app.data.weather.codes import describe_weather_code
 from app.domain.advisory.audit import audit_number_grounding, compute_advisory_confidence
 from app.domain.advisory.context import AdvisoryContext

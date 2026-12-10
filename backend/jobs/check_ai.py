@@ -10,7 +10,7 @@ import logging
 import sys
 
 from app.core.config import get_settings
-from app.core.gemini import generate_text, groq_available_models
+from app.core.llm import generate_text, groq_available_models
 
 
 def main() -> int:
