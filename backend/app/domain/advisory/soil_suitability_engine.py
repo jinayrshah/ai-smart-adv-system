@@ -71,18 +71,29 @@ def check_soil_suitability(
 
     # 3. Macro-nutrients (N, P, K) Indian ICAR Soil Health Card Benchmarks
     if soil_npk:
-        # Nitrogen (Available N: <140 kg/ha is Low, 140-280 Medium, >280 High)
+        # Nitrogen, alkaline KMnO4 method (Soil Health Card ratings):
+        # <280 kg/ha Low, 280-560 Medium, >560 High
         n = soil_npk.get("n")
         if n is not None:
             try:
                 n_val = float(n)
-                if n_val < 140.0:
+                if n_val < 280.0:
                     flags.append(
                         SoilFlag(
                             flag_type="low_nitrogen",
                             actual_value=n_val,
-                            expected=">= 140 kg/ha",
-                            notes="Soil test indicates Low Nitrogen status (<140 kg/ha). Supplement with basal Urea or FYM split doses.",
+                            expected=">= 280 kg/ha",
+                            notes="Soil test shows Low available nitrogen (<280 kg/ha). Apply the full recommended N dose (about 25% more than for medium soils) in 2-3 splits, with FYM or green manure.",
+                            source="DAC&FW Soil Health Card Rating Standards & ICAR",
+                        )
+                    )
+                elif n_val > 560.0:
+                    flags.append(
+                        SoilFlag(
+                            flag_type="high_nitrogen",
+                            actual_value=n_val,
+                            expected="<= 560 kg/ha",
+                            notes="Soil test shows High available nitrogen (>560 kg/ha). Reduce the recommended N dose by about 25%; excess N invites lodging and pests.",
                             source="DAC&FW Soil Health Card Rating Standards & ICAR",
                         )
                     )

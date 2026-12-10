@@ -203,3 +203,13 @@ def test_golden_questions_national_schemes():
     resp3 = answer_scheme_query("What is the collateral-free loan limit under Kisan Credit Card?", "KCC", use_mock=True)
     assert resp3.confidence in ("grounded", "partial")
     assert "1,60,000" in resp3.answer or "160000" in resp3.answer or "credit" in resp3.answer.lower()
+
+
+def test_soil_nitrogen_uses_soil_health_card_ratings():
+    from app.domain.advisory.soil_suitability_engine import check_soil_suitability as chk
+
+    def kinds(n):
+        return {f.flag_type for f in chk("Wheat", "Loamy", {"n": n})}
+    assert "low_nitrogen" in kinds(200)        # Low on the card; was missed with the old 140 cut-off
+    assert "low_nitrogen" not in kinds(300)    # Medium
+    assert "high_nitrogen" in kinds(600)       # High

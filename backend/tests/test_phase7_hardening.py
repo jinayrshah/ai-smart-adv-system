@@ -183,7 +183,7 @@ def test_mechanical_addition_of_new_crop():
     soil_flags = check_soil_suitability(
         crop="Mustard",
         soil_type="Sandy Loam (बलुई दोमट)",
-        soil_npk={"ph": 6.8, "n": 220, "p": 18, "k": 180},
+        soil_npk={"ph": 6.8, "n": 320, "p": 18, "k": 180},
     )
     assert isinstance(soil_flags, list)
     assert len(soil_flags) == 0  # Perfect fit
