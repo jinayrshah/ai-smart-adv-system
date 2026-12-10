@@ -332,6 +332,11 @@ function Diagnosis({ res, onAsk }: { res: DiseaseCheckResponse; onAsk: (q: strin
           ? 'The photo could not be analysed automatically. The advisor’s answer below lists the most likely problems for your crop right now and how to tell them apart. Show the plant to your KVK to confirm.'
           : res.advisory_note}
       </p>
+      {res.status === 'vision' && (res.top_k?.length ?? 0) > 1 && (
+        <p className="mt-2 text-ink-soft">
+          Other possibilities: {(res.top_k || []).slice(1).map((k) => String(k.display_name || k.label)).join(', ')}
+        </p>
+      )}
       {res.treatments.length > 0 && (
         <div className="mt-4">
           <h4 className="font-semibold text-ink">What the guidance says</h4>

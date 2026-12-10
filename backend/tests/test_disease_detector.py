@@ -188,14 +188,54 @@ def test_temperature_fit_reduces_overconfidence():
 
 
 def test_vision_fallback_is_capped_and_labelled(monkeypatch):
-    """No trained model: Gemini vision answers, but never with 'high' confidence and always status='vision'."""
+    """No trained model: the vision models answer, never with 'high' confidence and always status='vision'."""
     import json as _json
     import app.core.llm as gem
     reply = {"is_plant_leaf": True, "crop": "Tomato", "healthy": False, "disease": "Tomato Early Blight",
              "scientific_name": "Alternaria solani", "certainty": "high", "symptoms_seen": "target-board spots"}
-    monkeypatch.setattr(gem, "generate_text", lambda *a, **k: (_json.dumps(reply), "stub-model"))
+    # only one provider answers
+    monkeypatch.setattr(gem, "generate_text", lambda *a, **k: ((_json.dumps(reply), "stub") if k.get("provider") == "groq" else ("", None)))
     res = DiseaseDetector(model_path="/nonexistent/model.keras").diagnose(_create_sample_leaf_image(), crop="Tomato")
     assert res.status == "vision" and res.confidence_status == "low"  # 'high' is not an allowed vision certainty
     assert "not a lab test" in res.advisory_note
     reply.update(is_plant_leaf=False)
     assert DiseaseDetector(model_path="/nonexistent/model.keras").diagnose(_create_sample_leaf_image()).status == "rejected"
+
+
+def _two_models(monkeypatch, groq: dict, gemini: dict):
+    import json as _json
+    import app.core.llm as gem
+    seen = {}
+
+    def fake(prompt, **k):
+        seen["prompt"] = prompt
+        r = groq if k.get("provider") == "groq" else gemini
+        return _json.dumps(r), f"{k.get('provider')}/m"
+    monkeypatch.setattr(gem, "generate_text", fake)
+    return seen
+
+
+def test_two_vision_models_agreeing_gives_moderate(monkeypatch):
+    base = {"is_plant_leaf": True, "healthy": False, "certainty": "low", "how_to_confirm": "Look for concentric rings."}
+    seen = _two_models(monkeypatch, base | {"disease": "Early blight"}, base | {"disease": "Tomato Early Blight (Alternaria solani)"})
+    res = DiseaseDetector(model_path="/nonexistent/model.keras").diagnose(_create_sample_leaf_image(), crop="Tomato")
+    assert res.confidence_status == "moderate" and "agree" in res.advisory_note
+    assert "concentric rings" in res.advisory_note
+    assert "late blight" in seen["prompt"]          # crop's common problems are offered to the models
+    assert res.model_version == "groq/m + gemini/m"
+
+
+def test_two_vision_models_disagreeing_gives_low_and_both_answers(monkeypatch):
+    base = {"is_plant_leaf": True, "healthy": False, "certainty": "moderate"}
+    _two_models(monkeypatch, base | {"disease": "Early blight"}, base | {"disease": "Septoria leaf spot"})
+    res = DiseaseDetector(model_path="/nonexistent/model.keras").diagnose(_create_sample_leaf_image(), crop="Tomato")
+    assert res.confidence_status == "low" and "disagree" in res.advisory_note
+    assert [t["label"] for t in res.top_k][:2] == ["Early blight", "Septoria leaf spot"]
+    assert res.treatments == []
+
+
+def test_same_problem_matching():
+    from app.domain.advisory.disease_detector import same_problem
+    assert same_problem("Wheat Yellow Rust (Stripe Rust)", "yellow rust", "Wheat")
+    assert not same_problem("yellow rust", "brown rust", "Wheat")
+    assert same_problem("Zinc deficiency (khaira)", "Khaira disease - zinc deficiency", "Rice")

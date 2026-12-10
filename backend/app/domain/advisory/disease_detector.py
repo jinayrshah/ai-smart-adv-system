@@ -8,6 +8,7 @@ and automatically links the identified disease label to verified RAG treatment r
 
 from io import BytesIO
 import json
+import re
 import logging
 import os
 from pathlib import Path
@@ -387,40 +388,133 @@ class DiseaseDetector:
         )
 
 
+# What farmers in India most often photograph, per crop. Giving the vision models this
+# short list keeps their names consistent (so two models can be compared and the
+# knowledge base can find the treatment) without forcing a wrong label.
+COMMON_PROBLEMS: dict[str, list[str]] = {
+    "Wheat": ["yellow rust", "brown rust", "black stem rust", "powdery mildew", "loose smut", "Karnal bunt",
+              "leaf blight", "aphids", "termite damage", "nitrogen deficiency", "zinc deficiency"],
+    "Rice": ["blast", "brown spot", "bacterial leaf blight", "sheath blight", "false smut", "tungro",
+             "stem borer damage", "leaf folder damage", "brown plant hopper", "zinc deficiency (khaira)",
+             "nitrogen deficiency"],
+    "Cotton": ["bacterial blight", "leaf curl virus", "Alternaria leaf spot", "grey mildew", "boll rot",
+               "pink bollworm", "whitefly", "jassid damage", "mealybug", "leaf reddening (magnesium deficiency)"],
+    "Soybean": ["yellow mosaic virus", "rust", "aerial blight", "Cercospora leaf spot", "anthracnose",
+                "girdle beetle", "stem fly", "semilooper"],
+    "Maize": ["turcicum leaf blight", "maydis leaf blight", "common rust", "downy mildew", "fall armyworm",
+              "stem borer", "nitrogen deficiency", "zinc deficiency"],
+    "Tomato": ["early blight", "late blight", "leaf curl virus", "Septoria leaf spot", "bacterial wilt",
+               "fruit borer", "leaf miner", "whitefly", "blossom end rot"],
+    "Groundnut": ["early leaf spot (tikka)", "late leaf spot (tikka)", "rust", "stem rot", "collar rot",
+                  "bud necrosis virus", "leaf miner", "Spodoptera caterpillar", "iron chlorosis"],
+    "Onion": ["purple blotch", "Stemphylium blight", "downy mildew", "basal rot", "thrips", "iris yellow spot virus"],
+    "Chilli": ["anthracnose (fruit rot, die-back)", "leaf curl virus", "powdery mildew", "Cercospora leaf spot",
+               "bacterial leaf spot", "thrips", "yellow mite", "fruit borer"],
+    "Sugarcane": ["red rot", "smut", "wilt", "grassy shoot", "rust", "pokkah boeng", "early shoot borer",
+                  "top borer", "white woolly aphid", "pyrilla"],
+}
+
 _VISION_PROMPT = """You are a plant pathologist looking at a farmer's photo{crop_hint}.
-Return ONLY JSON: {{"is_plant_leaf": bool, "crop": str, "healthy": bool, "disease": str,
-"scientific_name": str|null, "certainty": "moderate"|"low", "symptoms_seen": str}}.
-Use "low" unless the symptoms are textbook-clear. Never invent a disease for a healthy or unclear leaf."""
+{candidates}Return ONLY JSON: {{"is_plant_leaf": bool, "crop": str, "healthy": bool, "disease": str,
+"scientific_name": str|null, "alternatives": [str], "certainty": "moderate"|"low",
+"symptoms_seen": str, "how_to_confirm": str}}.
+"disease" is your best match; "alternatives" are up to 2 other likely problems; "how_to_confirm" is one
+field check a farmer can do to tell them apart. Use "low" unless the symptoms are textbook-clear.
+Never invent a disease for a healthy or unclear leaf."""
+
+_FILLER = {"disease", "damage", "the", "of", "and", "leaf", "leaves", "spot", "plant", "infestation", "attack",
+           "symptoms", "deficiency", "virus", "fungal", "bacterial"}
+
+
+def _words(label: str, crop: str) -> set[str]:
+    label = re.sub(r"\(.*?\)", " ", (label or "").lower()).replace(crop.lower(), " ")
+    return {w for w in re.findall(r"[a-z]+", label) if w not in _FILLER and len(w) > 2}
+
+
+def same_problem(a: str, b: str, crop: str) -> bool:
+    """'Tomato Early Blight (Alternaria solani)' and 'early blight' are the same call."""
+    wa, wb = _words(a, crop), _words(b, crop)
+    if not wa or not wb:
+        return (a or "").strip().lower() == (b or "").strip().lower()
+    return wa <= wb or wb <= wa or len(wa & wb) / len(wa | wb) >= 0.5
+
+
+def _ask_vision(provider: str, prompt: str, image_b64: str, mime: str) -> tuple[dict | None, str | None]:
+    from app.core.llm import generate_text
+
+    text, model = generate_text(prompt, temperature=0.1, max_output_tokens=500, response_mime_type="application/json",
+                                timeout=30.0, image_b64=image_b64, image_mime=mime, provider=provider)
+    if not text:
+        return None, None
+    try:
+        v = json.loads(text)
+        return (v, model) if isinstance(v, dict) else (None, None)
+    except ValueError:
+        logger.warning(f"{provider} vision returned non-JSON")
+        return None, None
 
 
 def _gemini_vision_diagnosis(image_bytes: bytes, crop: str | None) -> DiseaseCheckResponse | None:
-    """Fallback when no trained model is installed: Gemini looks at the photo. Never 'high' confidence."""
+    """
+    No trained model installed: two vision models (Groq and Gemini) look at the photo
+    independently. When both answer and agree, confidence is 'moderate'; when they
+    disagree, it is 'low' and both answers are shown. Never 'high', never status 'model'.
+    """
     import base64
-    from app.core.llm import generate_text
+    from concurrent.futures import ThreadPoolExecutor
 
     hint = f" of a {crop} plant" if crop else ""
-    text, model = generate_text(
-        _VISION_PROMPT.format(crop_hint=hint), temperature=0.1, max_output_tokens=400,
-        response_mime_type="application/json", timeout=30.0,
-        image_b64=base64.b64encode(image_bytes).decode(), image_mime=_sniff_mime(image_bytes),
-    )
-    if not text:
+    known = COMMON_PROBLEMS.get((crop or "").strip().title())
+    cands = (f"Common problems of {crop} in India: {', '.join(known)}. Use one of these names when it fits; "
+             "otherwise name what you see.\n") if known else ""
+    prompt = _VISION_PROMPT.format(crop_hint=hint, candidates=cands)
+    b64, mime = base64.b64encode(image_bytes).decode(), _sniff_mime(image_bytes)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(lambda p: _ask_vision(p, prompt, b64, mime), ["groq", "gemini"]))
+    answers = [(v, m) for v, m in results if v]
+    if not answers:
         return None
-    try:
-        v = json.loads(text)
-    except ValueError:
-        logger.warning("Gemini vision returned non-JSON; treating as unavailable")
-        return None
-    eff_crop = crop or v.get("crop") or "Unknown crop"
-    if not v.get("is_plant_leaf", True):
+
+    (v, model), other = answers[0], (answers[1] if len(answers) > 1 else (None, None))
+    o = other[0]
+    eff_crop = crop or v.get("crop") or (o or {}).get("crop") or "Unknown crop"
+    models = " + ".join(m for _, m in answers if m)
+
+    if not any(a.get("is_plant_leaf", True) for a, _ in answers):
         return DiseaseCheckResponse(crop=eff_crop, label="Photo not usable", confidence=0.0, confidence_status="low",
             advisory_note="This does not look like a crop leaf. Take a close-up of one affected leaf in daylight.",
-            status="rejected", model_version=model)
-    status = "moderate" if v.get("certainty") == "moderate" else "low"
+            status="rejected", model_version=models)
+    if not v.get("is_plant_leaf", True) and o:
+        v, o = o, None  # only the second model saw a leaf
+
+    def label_of(x: dict) -> str:
+        return f"{eff_crop} healthy" if x.get("healthy") else (x.get("disease") or "Unclear symptoms")
+
+    label = label_of(v)
+    if o is not None:
+        agree = bool(v.get("healthy")) == bool(o.get("healthy")) and (
+            bool(v.get("healthy")) or same_problem(v.get("disease", ""), o.get("disease", ""), eff_crop))
+        status = "moderate" if agree else "low"
+        verdict = ("Two AI models looked at the photo separately and agree. " if agree else
+                   f"Two AI models looked at the photo and disagree: {label} or {label_of(o)}. ")
+    else:
+        agree = False
+        status = "moderate" if v.get("certainty") == "moderate" else "low"
+        verdict = ""
     healthy = bool(v.get("healthy"))
-    label = f"{eff_crop} healthy" if healthy else (v.get("disease") or "Unclear symptoms")
-    note = (f"AI visual assessment (not a lab test): {v.get('symptoms_seen') or ''} ".strip() + " "
-            + ("No disease symptoms seen." if healthy else "Confirm with your local KVK before spraying."))
+    seen = (v.get("symptoms_seen") or "").strip()
+    confirm = (v.get("how_to_confirm") or "").strip()
+    note = (f"AI visual assessment (not a lab test). {verdict}{seen + ' ' if seen else ''}"
+            + ("No disease symptoms seen." if healthy else
+               (f"To confirm: {confirm} " if confirm else "") + "Confirm with your local KVK before spraying.")).strip()
+
+    top: list[dict[str, Any]] = [{"label": label, "display_name": label, "by": model}]
+    if o is not None and not agree:
+        top.append({"label": label_of(o), "display_name": label_of(o), "by": other[1]})
+    for alt in (v.get("alternatives") or [])[:2]:
+        if isinstance(alt, str) and alt.strip() and not any(same_problem(alt, t["label"], eff_crop) for t in top):
+            top.append({"label": alt.strip(), "display_name": alt.strip(), "by": model})
+
     treatments: list[DiseaseTreatmentExtract] = []
     if not healthy and status == "moderate":
         for c in retrieve(query=f"{eff_crop} {label} management control", crop=eff_crop,
@@ -429,7 +523,7 @@ def _gemini_vision_diagnosis(image_bytes: bytes, crop: str | None) -> DiseaseChe
                 page_number=c.page_number, treatment_text=c.chunk_text, similarity=c.similarity))
     return DiseaseCheckResponse(crop=eff_crop, label=label, scientific_name=v.get("scientific_name"),
         confidence=0.6 if status == "moderate" else 0.3, confidence_status=status, advisory_note=note,
-        treatments=treatments, status="vision", model_version=model)
+        treatments=treatments, status="vision", model_version=models, top_k=top)
 
 
 def _sniff_mime(b: bytes) -> str:
