@@ -485,3 +485,17 @@ export async function fetchAgrometBulletin(district: string, crop?: string): Pro
   if (!res.ok) throw new Error('IMD advisory unavailable');
   return res.json();
 }
+
+/** Spoken question → text (Groq Whisper on the server). */
+export async function transcribeVoice(audio: Blob, language: string): Promise<string> {
+  const ext = audio.type.includes('mp4') ? 'm4a' : audio.type.includes('ogg') ? 'ogg' : 'webm';
+  const formData = new FormData();
+  formData.append('file', audio, `question.${ext}`);
+  formData.append('language', language);
+  const res = await fetch('/api/advisory/transcribe', { method: 'POST', headers: getAuthHeaders(), body: formData });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || 'Could not understand the recording');
+  }
+  return (await res.json()).text;
+}

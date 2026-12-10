@@ -48,9 +48,9 @@
     "semantic_hash": "1981723ef981fb485a321bb7f0708e5b"
   },
   "backend/app/api/routes/advisory.py": {
-    "mtime": 1795797611.9400358,
-    "seen": 1796888825.3598382,
-    "ast_hash": "59f9b28dc1ff762b392b030f7c3d1534",
+    "mtime": 1796898653.745231,
+    "seen": 1796899019.5196505,
+    "ast_hash": "c99d835b34c0cda8a7931c2bbb354bf7",
     "semantic_hash": ""
   },
   "backend/app/api/routes/context.py": {
@@ -1008,45 +1008,45 @@
     "semantic_hash": ""
   },
   "src/i18n/locales/en.json": {
-    "mtime": 1796848688.2280598,
-    "seen": 1796888825.3603446,
-    "ast_hash": "4d9437ea96f9f604837df6eb58a19fd1",
+    "mtime": 1796899004.945913,
+    "seen": 1796899019.523422,
+    "ast_hash": "332e5c869cbe685bd7d9d94a5e543361",
     "semantic_hash": ""
   },
   "src/i18n/locales/gu.json": {
-    "mtime": 1796848688.2338076,
-    "seen": 1796888825.3603468,
-    "ast_hash": "2365309b4721d9b8fc78e99598db8e7c",
+    "mtime": 1796899004.9484873,
+    "seen": 1796899019.5234234,
+    "ast_hash": "11d4e1247bd41dfc44441b4bfcfd26e0",
     "semantic_hash": ""
   },
   "src/i18n/locales/hi.json": {
-    "mtime": 1796848688.229922,
-    "seen": 1796888825.3603492,
-    "ast_hash": "5274080e65f3b022c483e8a9503a2b27",
+    "mtime": 1796899004.9469805,
+    "seen": 1796899019.523425,
+    "ast_hash": "80a7ef676e7a64fbe4ef8567a30e3f5d",
     "semantic_hash": ""
   },
   "src/i18n/locales/kn.json": {
-    "mtime": 1796848688.2356355,
-    "seen": 1796888825.3603513,
-    "ast_hash": "ccd5967ab0f5d38682799f500187835a",
+    "mtime": 1796899004.9491441,
+    "seen": 1796899019.5234263,
+    "ast_hash": "40026cd06f4052146ae830f595ceda58",
     "semantic_hash": ""
   },
   "src/i18n/locales/mr.json": {
-    "mtime": 1796848688.2315366,
-    "seen": 1796888825.3603535,
-    "ast_hash": "2f6350d81e131fa08f2b4762c1e49eea",
+    "mtime": 1796899004.9478247,
+    "seen": 1796899019.5234275,
+    "ast_hash": "1a509456f52a58f64680e8e2bf19a54f",
     "semantic_hash": ""
   },
   "src/i18n/locales/te.json": {
-    "mtime": 1796848688.237272,
-    "seen": 1796888825.3603554,
-    "ast_hash": "9f1ef468b1fd099c82677192fbbc9d6b",
+    "mtime": 1796899004.9498246,
+    "seen": 1796899019.523429,
+    "ast_hash": "2e44aaa4b8ed14f33b4a2b42b6c7ccd2",
     "semantic_hash": ""
   },
   "src/lib/api/advisory.ts": {
-    "mtime": 1795797653.0205064,
-    "seen": 1796888825.360357,
-    "ast_hash": "349665a27e0b0ad53f8d2d3d6cfb203b",
+    "mtime": 1796898683.4812598,
+    "seen": 1796899019.52343,
+    "ast_hash": "22238b1cebd19be0fec94b250d92132d",
     "semantic_hash": ""
   },
   "src/lib/api/calculators.ts": {
@@ -1338,9 +1338,9 @@
     "semantic_hash": "0f9cc7a16595f4e504228b821521158b"
   },
   "src/components/advisor/AdvisorView.tsx": {
-    "mtime": 1796453037.0106647,
-    "seen": 1796888825.36027,
-    "ast_hash": "bf371dbbc6315b8814d902c328ea68f7",
+    "mtime": 1796899004.9551346,
+    "seen": 1796899019.522867,
+    "ast_hash": "7e085e7b865a21018ceb4e287dc33d38",
     "semantic_hash": ""
   },
   "src/components/farmer/FarmView.tsx": {
@@ -1593,6 +1593,48 @@
     "mtime": 1796452189.8381886,
     "seen": 1796888825.3604655,
     "ast_hash": "39eb6242be76f48366af7913d0fcc3b1",
+    "semantic_hash": ""
+  },
+  ".github/workflows/seed-knowledge.yml": {
+    "mtime": 1796898579.356605,
+    "seen": 1796899019.5195644,
+    "ast_hash": "ae2d4fbee685cc1859d5171f45e53693",
+    "semantic_hash": ""
+  },
+  "backend/app/core/speech.py": {
+    "mtime": 1796898653.724657,
+    "seen": 1796899019.5198982,
+    "ast_hash": "f3f8ac5906fa113b3cfb532c90ea0e82",
+    "semantic_hash": ""
+  },
+  "backend/jobs/seed_knowledge.py": {
+    "mtime": 1796898579.3530524,
+    "seen": 1796899019.5218499,
+    "ast_hash": "08d799546d2e93fbf363a9789b69ca2c",
+    "semantic_hash": ""
+  },
+  "backend/knowledge/rice_cotton_ipm.yaml": {
+    "mtime": 1796898557.209244,
+    "seen": 1796899019.5218709,
+    "ast_hash": "0c86f820f1e25a34daef95c00263d57e",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_curated_knowledge.py": {
+    "mtime": 1796898603.7116435,
+    "seen": 1796899019.522292,
+    "ast_hash": "8ba198a17dc8d9bb08fa8b653c8d0f99",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_voice_transcribe.py": {
+    "mtime": 1796898653.749055,
+    "seen": 1796899019.522645,
+    "ast_hash": "2fda164337b171ffca7ae7e6093744c3",
+    "semantic_hash": ""
+  },
+  "src/lib/voice.ts": {
+    "mtime": 1796898982.9454103,
+    "seen": 1796899019.523551,
+    "ast_hash": "88102cca8708fbb6fa1b9440c7ddf18c",
     "semantic_hash": ""
   },
   "package-lock.json": {
