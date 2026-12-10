@@ -7,11 +7,10 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - env: { KEY: "${{ secrets.DATA_GOV_IN_KEY }}" }
-        run: |
-          getent hosts api.data.gov.in; curl -sS -o /dev/null -w "data.gov.in home %{http_code}\n" --max-time 30 https://data.gov.in/ || true
-          U=https://api.data.gov.in/resource/9ef84268-d588-465a-a308-a864a43d0070
-          for q in "limit=10" "limit=100&filters%5Bstate.keyword%5D=Gujarat&filters%5Bcommodity%5D=Cotton" "limit=1000&filters%5Bstate.keyword%5D=Gujarat&filters%5Bcommodity%5D=Cotton" "limit=1000&filters%5Bstate%5D=Gujarat&filters%5Bcommodity%5D=Cotton"; do
-            curl -sS -o out.json -w "%{http_code} %{time_total}s " --max-time 120 "$U?api-key=$KEY&format=json&$q" || echo -n "curl-fail "
-            python3 -c "import json;d=json.load(open('out.json'));print('total',d.get('total'),'count',d.get('count'),'first',(d.get('records') or [{}])[0].get('arrival_date'))" 2>/dev/null || echo "not json"
+      - run: |
+          B=https://smart-agri-api-ly2u.onrender.com
+          curl -s --max-time 120 $B/health >/dev/null || true
+          for q in "commodity=Banana&state=Kerala" "commodity=Potato&state=Uttar%20Pradesh"; do
+            curl -s --max-time 120 "$B/api/market/search?$q" -o out.json -w "%{http_code} %{time_total}s\n"
+            python3 -c "import json;d=json.load(open('out.json'));print(d.get('tier'),d.get('total_records'),[ (m.get('market'),m.get('arrival_date') or m.get('latest_date')) for m in d.get('markets',[])][:4])" || head -c 300 out.json
           done
