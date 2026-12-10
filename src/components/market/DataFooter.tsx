@@ -1,4 +1,5 @@
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { AlertTriangle, Clock, Database } from "lucide-react";
 
 interface DataFooterProps {
@@ -24,6 +25,7 @@ export const DataFooter: React.FC<DataFooterProps> = ({
   latestReportDate,
   marketName,
 }) => {
+  const { t } = useTranslation();
   const formattedAsOf = new Date(asOf).toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
     dateStyle: "medium",
@@ -45,17 +47,17 @@ export const DataFooter: React.FC<DataFooterProps> = ({
           <span>
             {latestReportDate ? (
               <>
-                Latest report from {marketName || "this market"}:{" "}
+                {t("priceFooter.latestFrom", { market: marketName || t("priceFooter.thisMarket") })}{" "}
                 <strong className="font-bold text-[#6d370e]">
                   {new Date(latestReportDate.slice(0, 10) + "T00:00:00").toLocaleDateString("en-IN", {
                     day: "numeric",
                     month: "short",
                   })}
                 </strong>{" "}
-                ({daysAgo(latestReportDate)} days ago).
+                {t("priceFooter.daysAgo", { days: daysAgo(latestReportDate) })}
               </>
             ) : (
-              <>No recent price report from {marketName || "this market"} in this period.</>
+              <>{t("priceFooter.noRecent", { market: marketName || t("priceFooter.thisMarket") })}</>
             )}
           </span>
         </div>
@@ -64,13 +66,13 @@ export const DataFooter: React.FC<DataFooterProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2 text-ink-soft">
           <Clock className="w-3.5 h-3.5 text-brand" />
-          <span>Last fetched: {formattedAsOf} IST</span>
+          <span>{t("priceFooter.lastFetched", { time: formattedAsOf })}</span>
         </div>
 
         {sources && Object.keys(sources).length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <span className="flex items-center gap-1.5 text-ink-soft">
-              <Database className="w-3.5 h-3.5 text-brand" /> Sources:
+              <Database className="w-3.5 h-3.5 text-brand" /> {t("priceFooter.sources")}
             </span>
             {Object.entries(sources).map(([src, count]) => (
               <span
@@ -86,7 +88,7 @@ export const DataFooter: React.FC<DataFooterProps> = ({
 
       <p className="text-sm leading-relaxed text-ink-soft">
         {sourceAttribution ||
-          "Source: Agmarknet, Directorate of Marketing & Inspection, Government of India (agmarknet.gov.in), via data.gov.in. Prices are reported by APMC mandis and are indicative only. Non-predictive."}
+          t("priceFooter.attribution")}
       </p>
     </div>
   );

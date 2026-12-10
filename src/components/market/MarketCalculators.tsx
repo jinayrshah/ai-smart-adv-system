@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cropLabel, stateLabel } from "../../i18n/labels";
 import {
   Calculator,
   Warehouse,
@@ -42,6 +44,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
   currentPrice,
   defaultFieldSizeAcres,
 }) => {
+  const { t } = useTranslation();
   // Margin Calculator state
   const [fieldSize, setFieldSize] = useState<number>(defaultFieldSizeAcres && defaultFieldSizeAcres > 0 ? defaultFieldSizeAcres : 2.0);
   const marginReq = useRef(0);
@@ -143,8 +146,8 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
   // Live recalculation as the farmer edits inputs (replaces the "Recalculate" buttons).
   useEffect(() => {
     if (firstRender.current) return;
-    const t = setTimeout(loadMargin, DEBOUNCE_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(loadMargin, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fieldSize, marginPriceOverride]);
 
@@ -153,8 +156,8 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
       firstRender.current = false;
       return;
     }
-    const t = setTimeout(loadStorage, DEBOUNCE_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(loadStorage, DEBOUNCE_MS);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageMonths, storageCostMonthly]);
 
@@ -167,15 +170,15 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
             <div className="w-8 h-8 rounded-2xl bg-brand text-accent flex items-center justify-center font-bold">
               <Calculator className="w-4 h-4" />
             </div>
-            Decision Calculators & Mandi Logistics
+            {t("mkCalc.title")}
           </h3>
           <p className="text-sm text-ink-soft mt-1">
-            Estimates derived from official benchmark datasets (DES Cost of Cultivation & WDRA manuals).
+            {t("mkCalc.subtitle")}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-sm font-bold bg-brand text-accent px-3.5 py-1 rounded-full">
-            Official DES & WDRA References
+            {t("mkCalc.refs")}
           </span>
         </div>
       </div>
@@ -190,16 +193,16 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
               </span>
               <div>
                 <h4 className="text-base font-bold text-brand">
-                  Crop Margin Calculator
+                  {t("mkCalc.marginTitle")}
                 </h4>
                 <p className="text-sm text-ink-soft">
-                  DES Cost of Cultivation benchmark vs current price
+                  {t("mkCalc.marginSub")}
                 </p>
               </div>
             </div>
             {marginData && (
               <span className="text-sm bg-ground border border-line text-ink-soft px-2.5 py-1 rounded-full">
-                Survey: {marginData.cost_year}
+                {t("mkCalc.survey", { year: marginData.cost_year })}
               </span>
             )}
           </div>
@@ -208,7 +211,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <label className="block text-sm font-bold text-ink-soft mb-1.5">
-                Field Size (Acres)
+                {t("mkCalc.fieldSize")}
               </label>
               <input
                 type="number"
@@ -221,12 +224,12 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
             </div>
             <div>
               <label className="block text-sm font-bold text-ink-soft mb-1.5">
-                Selling Price (₹/qtl)
+                {t("mkCalc.sellPrice")}
               </label>
               <div className="relative">
                 <input
                   type="number"
-                  placeholder={currentPrice ? `Market: ₹${currentPrice}` : "Enter price"}
+                  placeholder={currentPrice ? t("mkCalc.marketPrice", { price: currentPrice }) : t("mkCalc.enterPrice")}
                   value={marginPriceOverride}
                   onChange={(e) => setMarginPriceOverride(e.target.value)}
                   className="w-full bg-ground border border-line rounded-full px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
@@ -238,7 +241,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
           <div className="h-4 text-sm text-ink-soft flex items-center gap-1.5" aria-live="polite">
             {marginLoading && (
               <>
-                <RefreshCw className="w-3 h-3 animate-spin text-brand" /> Updating…
+                <RefreshCw className="w-3 h-3 animate-spin text-brand" /> {t("mkCalc.updating")}
               </>
             )}
           </div>
@@ -248,17 +251,17 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
             <div className="space-y-3 pt-1">
               <div className="grid grid-cols-2 gap-2.5 text-sm">
                 <div className="bg-warn-bg/60 p-3.5 rounded-2xl border border-warn-bg space-y-1">
-                  <span className="text-sm text-warn block font-bold">Cost of Production (C2)</span>
+                  <span className="text-sm text-warn block font-bold">{t("mkCalc.cost")}</span>
                   <span className="text-base font-bold text-warn">
-                    ₹{marginData.cost_c2_per_qtl} / qtl
+                    ₹{marginData.cost_c2_per_qtl} {t("mkCalc.perQtl")}
                   </span>
                   <span className="text-sm text-warn/80 block">
-                    ₹{(marginData.cost_c2_per_qtl / 100).toFixed(1)} / kg
+                    ₹{(marginData.cost_c2_per_qtl / 100).toFixed(1)} {t("mkCalc.perKg")}
                   </span>
-                  <span className="text-sm text-ink-soft block">Includes land rent & interest</span>
+                  <span className="text-sm text-ink-soft block">{t("mkCalc.costIncl")}</span>
                 </div>
                 <div className="bg-tint/70 p-3.5 rounded-2xl border border-line space-y-1">
-                  <span className="text-sm text-good block font-bold">Net Margin / Quintal</span>
+                  <span className="text-sm text-good block font-bold">{t("mkCalc.margin")}</span>
                   <span
                     className={`text-base font-bold ${
                       marginData.margin_per_qtl >= 0
@@ -266,27 +269,27 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                         : "text-rose-700"
                     }`}
                   >
-                    {marginData.margin_per_qtl >= 0 ? "+" : ""}₹{marginData.margin_per_qtl} / qtl
+                    {marginData.margin_per_qtl >= 0 ? "+" : ""}₹{marginData.margin_per_qtl} {t("mkCalc.perQtl")}
                   </span>
                   <span className="text-sm text-ink-soft block">
-                    {marginData.margin_per_qtl >= 0 ? "+" : ""}₹{(marginData.margin_per_qtl / 100).toFixed(1)} / kg
+                    {marginData.margin_per_qtl >= 0 ? "+" : ""}₹{(marginData.margin_per_qtl / 100).toFixed(1)} {t("mkCalc.perKg")}
                   </span>
-                  <span className="text-sm text-ink-soft block">Selling Price − C2 Cost</span>
+                  <span className="text-sm text-ink-soft block">{t("mkCalc.marginHow")}</span>
                 </div>
               </div>
 
               <div className="bg-brand text-ground p-4 rounded-2xl space-y-1.5">
                 <div className="flex justify-between items-center text-sm">
                   <span className="text-ground/80">
-                    Est. Harvest ({fieldSize} ac @ {marginData.reference_yield_qtl_per_hectare} qtl/ha):
+                    {t("mkCalc.harvest", { acres: fieldSize, yield: marginData.reference_yield_qtl_per_hectare })}
                   </span>
                   <span className="font-bold text-white">
-                    {marginData.est_total_yield_qtl} qtl
+                    {t("mkCalc.qtl", { n: marginData.est_total_yield_qtl })}
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-sm pt-2 border-t border-white/20">
                   <span className="font-bold text-white">
-                    Estimated Net Field Profit:
+                    {t("mkCalc.profit")}
                   </span>
                   <span
                     className={`text-lg font-bold ${
@@ -304,17 +307,17 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                 {marginData.notice}
               </p>
               <p className="text-sm text-ink-muted leading-relaxed pt-1.5 border-t border-line">
-                <strong>Assumptions:</strong> Transport, handling, quality grade, and storage fees not included unless entered.
+                <strong>{t("mkCalc.assumptions")}</strong> {t("mkCalc.assumeMargin")}
               </p>
             </div>
           ) : marginSearched ? (
             <div className="p-4 bg-amber-50 border border-amber-200 rounded-2xl text-sm text-amber-900 space-y-1">
               <div className="flex items-center gap-1.5 font-bold">
                 <Info className="w-4 h-4 text-amber-600" />
-                No Cost Benchmark Available
+                {t("mkCalc.noBenchmark")}
               </div>
               <p className="text-sm leading-relaxed">
-                No official DES survey record on file for <strong>{commodity}</strong> in <strong>{state}</strong>. Per project policy, estimates are never fabricated.
+                {t("mkCalc.noBenchmarkBody", { crop: cropLabel(t, commodity), state: stateLabel(t, state) })}
               </p>
             </div>
           ) : null}
@@ -329,10 +332,10 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
               </span>
               <div>
                 <h4 className="text-base font-bold text-brand">
-                  Storage Estimator (Hold vs Sell)
+                  {t("mkCalc.storageTitle")}
                 </h4>
                 <p className="text-sm text-ink-soft">
-                  Breakeven math accounting for storage fees and shrinkage
+                  {t("mkCalc.storageSub")}
                 </p>
               </div>
             </div>
@@ -344,7 +347,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                     : "bg-rose-50 text-rose-800 border border-rose-200"
                 }`}
               >
-                {storageData.storable ? "Storable" : "Non-Storable"}
+                {storageData.storable ? t("mkCalc.storable") : t("mkCalc.notStorable")}
               </span>
             )}
           </div>
@@ -353,23 +356,23 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
           <div className="grid grid-cols-2 gap-3 text-sm">
             <div>
               <label className="block text-sm font-bold text-ink-soft mb-1.5">
-                Holding Duration
+                {t("mkCalc.duration")}
               </label>
               <select
                 value={storageMonths}
                 onChange={(e) => setStorageMonths(parseInt(e.target.value) || 1)}
                 className="w-full bg-ground border border-line rounded-full px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
               >
-                <option value={1}>1 Month</option>
-                <option value={2}>2 Months</option>
-                <option value={3}>3 Months</option>
-                <option value={4}>4 Months</option>
-                <option value={6}>6 Months</option>
+                <option value={1}>{t("mkCalc.months", { count: 1 })}</option>
+                <option value={2}>{t("mkCalc.months", { count: 2 })}</option>
+                <option value={3}>{t("mkCalc.months", { count: 3 })}</option>
+                <option value={4}>{t("mkCalc.months", { count: 4 })}</option>
+                <option value={6}>{t("mkCalc.months", { count: 6 })}</option>
               </select>
             </div>
             <div>
               <label className="block text-sm font-bold text-ink-soft mb-1.5">
-                Storage Fee (₹/qtl/mo)
+                {t("mkCalc.fee")}
               </label>
               <input
                 type="number"
@@ -385,7 +388,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
           <div className="h-4 text-sm text-ink-soft flex items-center gap-1.5" aria-live="polite">
             {storageLoading && (
               <>
-                <RefreshCw className="w-3 h-3 animate-spin text-brand" /> Updating…
+                <RefreshCw className="w-3 h-3 animate-spin text-brand" /> {t("mkCalc.updating")}
               </>
             )}
           </div>
@@ -398,13 +401,13 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                 <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl text-sm space-y-2">
                   <div className="flex items-center gap-2 font-bold text-rose-800 text-sm">
                     <Ban className="w-4 h-4 text-rose-600" />
-                    Storage Not Recommended for {commodity}
+                    {t("mkCalc.notRecommended", { crop: cropLabel(t, commodity) })}
                   </div>
                   <p className="text-sm text-ink leading-relaxed font-sans">
                     {storageData.reason}
                   </p>
                   <span className="text-sm text-ink-soft block">
-                    Source: {storageData.source}
+                    {t("mkCalc.source", { source: storageData.source })}
                   </span>
                 </div>
               ) : (
@@ -412,45 +415,45 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                 <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-2.5 text-sm">
                     <div className="bg-sky/40 p-3.5 rounded-2xl border border-sky space-y-1">
-                      <span className="text-sm text-sky-ink block font-bold">Holding Fee ({storageMonths} mo)</span>
+                      <span className="text-sm text-sky-ink block font-bold">{t("mkCalc.holdingFee", { months: storageMonths })}</span>
                       <span className="text-base font-bold text-sky-ink block">
-                        ₹{(storageCostMonthly * storageMonths).toFixed(2)} / qtl
+                        ₹{(storageCostMonthly * storageMonths).toFixed(2)} {t("mkCalc.perQtl")}
                       </span>
                       <span className="text-sm text-sky-ink/80 block">
-                        ₹{((storageCostMonthly * storageMonths) / 100).toFixed(2)} / kg
+                        ₹{((storageCostMonthly * storageMonths) / 100).toFixed(2)} {t("mkCalc.perKg")}
                       </span>
                     </div>
                     <div className="bg-ash p-3.5 rounded-2xl border border-line space-y-1">
                       <span className="text-sm text-ink-soft block font-bold">
-                        Shrinkage ({storageData.typical_loss_pct_per_month}%/mo)
+                        {t("mkCalc.shrink", { pct: storageData.typical_loss_pct_per_month })}
                       </span>
                       <span className="text-base font-bold text-ink block">
-                        {((storageData.typical_loss_pct_per_month || 0) * storageMonths).toFixed(1)}% loss
+                        {t("mkCalc.loss", { pct: ((storageData.typical_loss_pct_per_month || 0) * storageMonths).toFixed(1) })}
                       </span>
-                      <span className="text-sm text-ink-soft block">estimated weight loss</span>
+                      <span className="text-sm text-ink-soft block">{t("mkCalc.weightLoss")}</span>
                     </div>
                   </div>
 
                   <div className="bg-brand text-ground p-4 rounded-2xl space-y-1.5">
                     <div className="flex justify-between items-center text-sm">
-                      <span className="text-ground/80">Total Storage Burden:</span>
+                      <span className="text-ground/80">{t("mkCalc.totalBurden")}</span>
                       <span className="font-bold text-white">
-                        +₹{storageData.net_cost_per_qtl} / qtl (+₹{(storageData.net_cost_per_qtl / 100).toFixed(2)} / kg)
+                        +₹{storageData.net_cost_per_qtl} {t("mkCalc.perQtl")} (+₹{(storageData.net_cost_per_qtl / 100).toFixed(2)} {t("mkCalc.perKg")})
                       </span>
                     </div>
                     <div className="flex justify-between items-center text-sm pt-2 border-t border-white/20">
                       <span className="font-bold text-white">
-                        Required Breakeven Price:
+                        {t("mkCalc.breakeven")}
                       </span>
                       <div className="text-right">
                         <span className="text-lg font-bold text-accent block">
                           {storageData.breakeven_price_per_qtl
-                            ? `₹${storageData.breakeven_price_per_qtl.toLocaleString("en-IN")} / qtl`
+                            ? `₹${storageData.breakeven_price_per_qtl.toLocaleString("en-IN")} ${t("mkCalc.perQtl")}`
                             : "—"}
                         </span>
                         {storageData.breakeven_price_per_qtl && (
                           <span className="text-sm text-ground/80 block">
-                            ₹{(storageData.breakeven_price_per_qtl / 100).toFixed(1)} / kg
+                            ₹{(storageData.breakeven_price_per_qtl / 100).toFixed(1)} {t("mkCalc.perKg")}
                           </span>
                         )}
                       </div>
@@ -461,7 +464,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                     <div className="flex items-center gap-2 p-3 bg-tint/50 border border-line rounded-2xl text-sm text-ink">
                       <TrendingUp className="w-4 h-4 text-brand shrink-0" />
                       <span>
-                        Historical reference: prices for {commodity} in next {storageMonths} mo were typically{" "}
+                        {t("mkCalc.history", { crop: cropLabel(t, commodity), months: storageMonths })}{" "}
                         <strong className="text-brand">
                           +{storageData.historical_price_change_pct}%
                         </strong>.
@@ -473,7 +476,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                     {storageData.notice}
                   </p>
                   <p className="text-sm text-ink-muted leading-relaxed pt-1.5 border-t border-line">
-                    <strong>Assumptions:</strong> Transport, commission, quality grade, and taxes are not included unless entered.
+                    <strong>{t("mkCalc.assumptions")}</strong> {t("mkCalc.assumeStorage")}
                   </p>
                 </div>
               )}
@@ -491,17 +494,17 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
             </span>
             <div>
               <h4 className="text-base font-bold text-brand flex items-center gap-2">
-                Mandi Logistics & Arrival Weather: {market} Mandi
+                {t("mkCalc.wxTitle", { market })}
               </h4>
               <p className="text-sm text-ink-soft">
-                Weather conditions at this market hub — assessing rainfall disruption to arrivals, loading, and transit
+                {t("mkCalc.wxSub")}
               </p>
             </div>
           </div>
           {marketWeather?.location?.grid_key && (
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-tint text-good border border-line">
               <CheckCircle2 className="w-3.5 h-3.5" />
-              Grid: {marketWeather.location.grid_key}
+              {t("mkCalc.grid", { grid: marketWeather.location.grid_key })}
             </span>
           )}
         </div>
@@ -509,35 +512,35 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
         {weatherLoading ? (
           <div className="p-8 flex items-center justify-center space-x-2 text-ink-soft text-sm">
             <RefreshCw className="w-4 h-4 animate-spin text-brand" />
-            <span>Loading weather conditions for {market} mandi...</span>
+            <span>{t("mkCalc.wxLoading", { market })}</span>
           </div>
         ) : marketWeather && marketWeather.location && Array.isArray(marketWeather.days) && marketWeather.metrics ? (
           <div className="space-y-5">
             {/* Snapshot */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
               <div className="bg-ground border border-line p-4 rounded-2xl space-y-1">
-                <span className="text-sm text-ink-soft block font-bold">Current Temp</span>
+                <span className="text-sm text-ink-soft block font-bold">{t("mkCalc.temp")}</span>
                 <span className="text-lg font-bold text-brand">
                   {marketWeather.current?.temp_c != null ? `${marketWeather.current.temp_c}°C` : "—"}
                 </span>
-                <span className="text-sm text-ink-muted block">At market site</span>
+                <span className="text-sm text-ink-muted block">{t("mkCalc.atMarket")}</span>
               </div>
               <div className="bg-ground border border-line p-4 rounded-2xl space-y-1">
-                <span className="text-sm text-ink-soft block font-bold">Relative Humidity</span>
+                <span className="text-sm text-ink-soft block font-bold">{t("mkCalc.humidity")}</span>
                 <span className="text-lg font-bold text-brand">
                   {marketWeather.current?.rh_pct != null ? `${marketWeather.current.rh_pct}%` : "—"}
                 </span>
-                <span className="text-sm text-ink-muted block">Storage moisture risk</span>
+                <span className="text-sm text-ink-muted block">{t("mkCalc.moisture")}</span>
               </div>
               <div className="bg-ground border border-line p-4 rounded-2xl space-y-1">
-                <span className="text-sm text-ink-soft block font-bold">Recent Rain (7d)</span>
+                <span className="text-sm text-ink-soft block font-bold">{t("mkCalc.rain7")}</span>
                 <span className="text-lg font-bold text-brand">
                   {marketWeather.metrics.rain_7d_mm} mm
                 </span>
-                <span className="text-sm text-ink-muted block">Mandi yard conditions</span>
+                <span className="text-sm text-ink-muted block">{t("mkCalc.yard")}</span>
               </div>
               <div className="bg-sky/40 border border-sky p-4 rounded-2xl space-y-1">
-                <span className="text-sm text-sky-ink block font-bold">Upcoming Rain Forecast</span>
+                <span className="text-sm text-sky-ink block font-bold">{t("mkCalc.rainNext")}</span>
                 <span className="text-lg font-bold text-sky-ink">
                   {(marketWeather.days || [])
                     .filter((d) => d.phase === "future")
@@ -546,14 +549,14 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                     .toFixed(1)}{" "}
                   mm
                 </span>
-                <span className="text-sm text-sky-ink/80 block">Next 3 days combined</span>
+                <span className="text-sm text-sky-ink/80 block">{t("mkCalc.next3")}</span>
               </div>
             </div>
 
             {/* 7-Day Arrival Disruption Forecast Strip */}
             <div>
               <span className="text-sm font-bold text-ink-soft block mb-2.5">
-                7-Day Arrival Weather Forecast (Rain & Transit Window)
+                {t("mkCalc.strip")}
               </span>
               <div className="grid grid-cols-7 gap-2 text-center text-sm">
                 {(marketWeather.days || [])
@@ -572,7 +575,7 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
                         }`}
                       >
                         <span className="block text-sm font-bold text-ink-soft mb-1">
-                          {idx === 0 ? "Today" : dateFormatted}
+                          {idx === 0 ? t("mkCalc.today") : dateFormatted}
                         </span>
                         <div className="flex justify-center my-1.5">
                           <CloudRain
@@ -597,13 +600,13 @@ export const MarketCalculators: React.FC<MarketCalculatorsProps> = ({
             <div className="p-4 bg-tint/50 rounded-2xl border border-line text-sm text-ink font-sans flex items-start gap-3">
               <Info className="w-4 h-4 text-brand shrink-0 mt-0.5" />
               <span>
-                <strong className="text-brand">Mandi Logistics Insight:</strong> If heavy rainfall (&gt;10mm) is forecasted on your planned sale date, expect slower unloading and transit delays on approach roads to {market}. Consider tarpaulin covers for open trolley transport.
+                <strong className="text-brand">{t("mkCalc.tipTitle")}</strong> {t("mkCalc.tip", { market })}
               </span>
             </div>
           </div>
         ) : (
           <div className="p-4 bg-ground rounded-2xl border border-line text-sm text-ink-soft">
-            Mandi-level weather observation is resolving for {market}, {state}.
+            {t("mkCalc.wxPending", { market, state: stateLabel(t, state) })}
           </div>
         )}
       </div>

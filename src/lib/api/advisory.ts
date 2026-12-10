@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 /**
  * Frontend API client for Agronomy Computation Engines.
  * Connects to /api/advisory/* via the Express proxy to FastAPI.
@@ -148,7 +149,7 @@ export async function logIrrigation(
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(typeof err.detail === 'string' ? err.detail : 'Could not save the irrigation entry');
+    throw new Error(typeof err.detail === 'string' ? err.detail : i18n.t('errors.irrigationSave'));
   }
   return res.json();
 }
@@ -157,7 +158,7 @@ export async function fetchIrrigationLog(farmId: string | number): Promise<Irrig
   const res = await fetch(`/api/farmer/farms/${farmId}/irrigation`, {
     headers: getAuthHeaders(),
   });
-  if (!res.ok) throw new Error('Could not load the irrigation log');
+  if (!res.ok) throw new Error(i18n.t('errors.irrigationLoad'));
   return res.json();
 }
 
@@ -323,7 +324,7 @@ export async function askAdvisory(payload: AdvisoryAskRequest): Promise<Advisory
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     const detail = typeof err.detail === 'string' ? err.detail : null;
-    throw new Error(detail || (res.status >= 500 ? 'The advisor is unavailable right now. Please try again in a minute.' : 'Could not get an answer.'));
+    throw new Error(detail || (res.status >= 500 ? i18n.t('errors.advisorDown') : i18n.t('errors.noAnswer')));
   }
   return res.json();
 }
@@ -470,7 +471,7 @@ export async function fetchCropSuitability(params: {
   if (params.irrigation) q.set('irrigation', params.irrigation);
   if (params.season) q.set('season', params.season);
   const res = await fetch(`/api/advisory/crop-suitability?${q}`);
-  if (!res.ok) throw new Error('Crop suitability is unavailable right now.');
+  if (!res.ok) throw new Error(i18n.t('errors.suitability'));
   return res.json();
 }
 
@@ -482,7 +483,7 @@ export interface SoilEstimate {
 
 export async function fetchSoilEstimate(lat: number, lon: number): Promise<SoilEstimate> {
   const res = await fetch(`/api/advisory/soil-estimate?lat=${lat}&lon=${lon}`);
-  if (!res.ok) throw new Error('Soil map unavailable');
+  if (!res.ok) throw new Error(i18n.t('errors.soilMap'));
   return res.json();
 }
 
@@ -508,7 +509,7 @@ export async function transcribeVoice(audio: Blob, language: string): Promise<st
   const res = await fetch('/api/advisory/transcribe', { method: 'POST', headers: getAuthHeaders(), body: formData });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.detail || 'Could not understand the recording');
+    throw new Error(err.detail || i18n.t('errors.recording'));
   }
   return (await res.json()).text;
 }

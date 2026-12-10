@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Sparkles, ShieldCheck, AlertCircle, RefreshCw } from "lucide-react";
 import { fetchMarketInsight, MarketInsightResponse } from "../../services/marketApi";
 
@@ -15,6 +16,7 @@ export const MarketInsightCard: React.FC<MarketInsightCardProps> = ({
   state,
   days,
 }) => {
+  const { t } = useTranslation();
   const [data, setData] = useState<MarketInsightResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -26,7 +28,7 @@ export const MarketInsightCard: React.FC<MarketInsightCardProps> = ({
       const res = await fetchMarketInsight(commodity, market, state, days);
       setData(res);
     } catch (err: any) {
-      setError("The market summary is unavailable right now. The prices below are unaffected.");
+      setError(t("mkInsight.unavailable"));
     } finally {
       setLoading(false);
     }
@@ -41,20 +43,20 @@ export const MarketInsightCard: React.FC<MarketInsightCardProps> = ({
       case "high":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-brand text-accent border border-accent/30">
-            <ShieldCheck className="w-3.5 h-3.5" /> High Confidence
+            <ShieldCheck className="w-3.5 h-3.5" /> {t("mkInsight.high")}
           </span>
         );
       case "medium":
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30">
-            <AlertCircle className="w-3.5 h-3.5" /> Medium Confidence
+            <AlertCircle className="w-3.5 h-3.5" /> {t("mkInsight.medium")}
           </span>
         );
       case "low":
       default:
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-sm font-bold bg-stone-800 text-stone-400 border border-stone-700">
-            <AlertCircle className="w-3.5 h-3.5" /> Indicative Data
+            <AlertCircle className="w-3.5 h-3.5" /> {t("mkInsight.indicative")}
           </span>
         );
     }
@@ -68,10 +70,10 @@ export const MarketInsightCard: React.FC<MarketInsightCardProps> = ({
             <Sparkles className="w-4 h-4" />
           </div>
           <h3 className="text-lg font-bold text-brand tracking-tight">
-            Market Summary & Grounded Context
+            {t("mkInsight.title")}
           </h3>
           <span className="text-sm font-semibold text-brand bg-tint px-2.5 py-0.5 rounded-full">
-            Grounded AI Synthesis
+            {t("mkInsight.badge")}
           </span>
         </div>
 
@@ -80,7 +82,7 @@ export const MarketInsightCard: React.FC<MarketInsightCardProps> = ({
           <button
             onClick={loadInsight}
             disabled={loading}
-            title="Refresh synthesis"
+            title={t("mkInsight.refresh")}
             className="p-1.5 text-ink-soft hover:text-brand transition-colors disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-brand" : ""}`} />
@@ -109,10 +111,10 @@ export const MarketInsightCard: React.FC<MarketInsightCardProps> = ({
 
       <div className="mt-4 pt-3 border-t border-line flex flex-wrap items-center justify-between gap-2 text-sm text-ink-soft">
         <span>
-          Strictly grounded on verified Agmarknet mandi returns and official reference benchmarks. Non-speculative.
+          {t("mkInsight.footer")}
         </span>
         {data && (
-          <span className="text-brand font-bold">Reporting coverage: {data.coverage_pct}%</span>
+          <span className="text-brand font-bold">{t("mkInsight.coverage", { pct: data.coverage_pct })}</span>
         )}
       </div>
     </div>

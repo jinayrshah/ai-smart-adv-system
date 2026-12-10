@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 import { User, AuthResponse } from '../types/auth';
 
 const API_URL = '/api/auth';
@@ -10,8 +11,8 @@ async function readError(response: Response): Promise<{ error: string }> {
   } catch {
     return {
       error: response.status >= 500
-        ? 'The server is not responding right now. Please try again in a minute.'
-        : `Request failed (${response.status}).`,
+        ? i18n.t('errors.serverDown')
+        : i18n.t('errors.requestFailed', { status: response.status }),
     };
   }
 }
@@ -27,7 +28,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await readError(response);
-      throw new Error(error.error || 'Login failed');
+      throw new Error(error.error || i18n.t('errors.login'));
     }
 
     const data = await response.json();
@@ -44,7 +45,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await readError(response);
-      throw new Error(error.error || 'Registration failed');
+      throw new Error(error.error || i18n.t('errors.register'));
     }
 
     const data = await response.json();
@@ -67,7 +68,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await readError(response);
-      throw new Error(error.error || 'Failed to change password');
+      throw new Error(error.error || i18n.t('errors.changePassword'));
     }
 
     return response.json();
@@ -82,7 +83,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await readError(response);
-      throw new Error(error.error || 'Failed to request password reset');
+      throw new Error(error.error || i18n.t('errors.resetRequest'));
     }
 
     return response.json();
@@ -97,7 +98,7 @@ export const authService = {
 
     if (!response.ok) {
       const error = await readError(response);
-      throw new Error(error.error || 'Failed to reset password');
+      throw new Error(error.error || i18n.t('errors.reset'));
     }
 
     return response.json();
@@ -148,7 +149,7 @@ export const authService = {
     });
 
     if (!response.ok) {
-      throw new Error('Failed to update profile');
+      throw new Error(i18n.t('errors.profile'));
     }
 
     const resData = await response.json();

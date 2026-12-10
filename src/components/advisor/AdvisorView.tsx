@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { useTranslation } from 'react-i18next';
+import { cropLabel } from '../../i18n/labels';
 import type { TFunction } from 'i18next';
 import { BookOpen, Camera, Loader2, Mic, Send, Square, ThumbsDown, ThumbsUp, Volume2 } from 'lucide-react';
 import {
@@ -144,9 +145,8 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
       if (res.status === 'model' || res.status === 'vision') setLastDisease(res.label);
       else if (res.status === 'unavailable') {
         // No model could look at the photo: still answer from the farm's crop, stage and weather.
-        const c = crop?.name || 'crop';
-        await ask(`My ${c} leaves show disease or pest symptoms (the photo could not be analysed automatically). `
-          + `What are the most likely diseases or pests for ${c} at this stage and in this weather, how can I tell them apart by look, and what should I do for each?`, true);
+        const c = crop?.name ? cropLabel(t, crop.name) : t('advisorDx.crop');
+        await ask(t('advisorDx.fallbackQ', { crop: c }), true);
         return;
       }
     } catch (e: any) {
@@ -167,7 +167,7 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
     <div className="pb-44">
       <div className="flex items-center justify-between gap-4 pt-2 pb-4">
         <h1 className="text-3xl font-semibold text-ink">{t('chat.title', 'Advisor')}</h1>
-        <div role="tablist" aria-label="Advisor sections" className="inline-flex rounded-full bg-ash p-1">
+        <div role="tablist" aria-label={t('advisorDx.sections')} className="inline-flex rounded-full bg-ash p-1">
           {([['ask', t('chat.tabAsk', 'Ask')], ['schemes', t('chat.tabSchemes', 'Schemes')]] as const).map(([v, l]) => (
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)}
               className={`h-10 px-5 rounded-full text-sm font-semibold ${view === v ? 'bg-surface text-ink' : 'text-ink-soft hover:text-ink'}`}>
@@ -206,7 +206,7 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
               <li key={i}>
                 {m.kind === 'q' && (
                   <div className="ml-auto max-w-[85%] w-fit rounded-2xl rounded-br-md bg-brand text-white px-4 py-3">
-                    {m.photo && <img src={m.photo} alt="Your leaf photo" className="mb-2 rounded-lg max-h-56 object-cover" />}
+                    {m.photo && <img src={m.photo} alt={t('advisorDx.photoAlt')} className="mb-2 rounded-lg max-h-56 object-cover" />}
                     {m.text}
                   </div>
                 )}
@@ -312,47 +312,48 @@ export const AdvisorView: React.FC<Props> = ({ farmView, initialQuestion, onEdit
 };
 
 function Diagnosis({ res, onAsk }: { res: DiseaseCheckResponse; onAsk: (q: string) => void }) {
+  const { t } = useTranslation();
   const unusable = res.status === 'rejected' || res.status === 'unavailable';
   return (
     <article className="max-w-[92%] rounded-2xl rounded-bl-md bg-surface px-5 py-4">
       <p className="text-sm text-ink-soft">
-        {res.status === 'unavailable' ? 'Leaf check · photo not analysed'
-          : res.status === 'model' ? `Leaf check · trained model ${res.model_version || ''}`.trim()
-          : res.status === 'vision' ? 'Leaf check · AI visual assessment, not a lab test' : 'Leaf check'}
+        {res.status === 'unavailable' ? t('advisorDx.notAnalysed')
+          : res.status === 'model' ? t('advisorDx.model', { version: res.model_version || '' }).trim()
+          : res.status === 'vision' ? t('advisorDx.vision') : t('advisorDx.leafCheck')}
       </p>
       <h3 className="mt-1 text-xl font-semibold text-ink">{res.label}</h3>
       {res.scientific_name && <p className="text-ink-soft italic">{res.scientific_name}</p>}
       {!unusable && (
         <p className="mt-1 text-sm text-ink-soft">
-          Confidence: {res.confidence_status}{res.status === 'model' ? ` (${Math.round(res.confidence * 100)}%)` : ''}
+          {t('advisorDx.confidence', { level: t(`advisorDx.conf_${res.confidence_status}`, { defaultValue: res.confidence_status }) })}{res.status === 'model' ? ` (${Math.round(res.confidence * 100)}%)` : ''}
         </p>
       )}
       <p className="mt-3 text-ink">
         {res.status === 'unavailable'
-          ? 'The photo could not be analysed automatically. The advisor’s answer below lists the most likely problems for your crop right now and how to tell them apart. Show the plant to your KVK to confirm.'
+          ? t('advisorDx.unavailableBody')
           : res.advisory_note}
       </p>
       {res.status === 'vision' && (res.top_k?.length ?? 0) > 1 && (
         <p className="mt-2 text-ink-soft">
-          Other possibilities: {(res.top_k || []).slice(1).map((k) => String(k.display_name || k.label)).join(', ')}
+          {t('advisorDx.others')} {(res.top_k || []).slice(1).map((k) => String(k.display_name || k.label)).join(', ')}
         </p>
       )}
       {res.treatments.length > 0 && (
         <div className="mt-4">
-          <h4 className="font-semibold text-ink">What the guidance says</h4>
+          <h4 className="font-semibold text-ink">{t('advisorDx.guidance')}</h4>
           <ul className="mt-2 space-y-3">
-            {res.treatments.map((t, i) => (
+            {res.treatments.map((tr, i) => (
               <li key={i} className="text-ink">
-                <p className="line-clamp-5">{t.treatment_text}</p>
-                <p className="text-sm text-ink-soft mt-1">{t.source_title}{t.page_number ? `, p. ${t.page_number}` : ''}</p>
+                <p className="line-clamp-5">{tr.treatment_text}</p>
+                <p className="text-sm text-ink-soft mt-1">{tr.source_title}{tr.page_number ? `, p. ${tr.page_number}` : ''}</p>
               </li>
             ))}
           </ul>
         </div>
       )}
       {!unusable && !/healthy/i.test(res.label) && (
-        <button onClick={() => onAsk(`How do I manage ${res.label} in my field?`)} className="mt-4 h-11 px-4 rounded-full bg-tint text-brand font-semibold">
-          Ask how to manage it
+        <button onClick={() => onAsk(t('advisorDx.manageQ', { label: res.label }))} className="mt-4 h-11 px-4 rounded-full bg-tint text-brand font-semibold">
+          {t('advisorDx.manage')}
         </button>
       )}
     </article>

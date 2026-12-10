@@ -23,9 +23,10 @@ const FarmView = lazy(() => import('./components/farmer/FarmView').then((m) => (
 const FarmerOnboardingModal = lazy(() =>
   import('./components/farmer/FarmerOnboardingModal').then((m) => ({ default: m.FarmerOnboardingModal })));
 
-const TabLoading = () => (
-  <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-brand" size={28} aria-label="Loading" /></div>
-);
+const TabLoading = () => {
+  const { t } = useTranslation();
+  return <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-brand" size={28} aria-label={t('common.loading')} /></div>;
+};
 
 function TabPanel({ active, children }: { active: boolean; children: React.ReactNode }) {
   // Mounted on first visit, then kept mounted so each tab keeps its state (chat thread,
@@ -70,7 +71,7 @@ export function AppContent() {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-ground flex items-center justify-center">
-        <Loader2 className="animate-spin text-brand" size={32} aria-label="Loading" />
+        <Loader2 className="animate-spin text-brand" size={32} aria-label={t('common.loading')} />
       </div>
     );
   }
@@ -101,11 +102,11 @@ export function AppContent() {
     <div className="min-h-screen bg-ground text-ink">
       <header className="sticky top-0 z-40 bg-brand text-white">
         <div className="mx-auto max-w-6xl h-16 px-4 sm:px-6 flex items-center justify-between gap-6">
-          <button onClick={() => setActiveTab('home')} className="h-11 -ml-1 pl-1 pr-2 rounded-xl" aria-label="KhetMitra, go to Today">
+          <button onClick={() => setActiveTab('home')} className="h-11 -ml-1 pl-1 pr-2 rounded-xl" aria-label={t('app.goToday')}>
             <BrandMark />
           </button>
           {/* On laptops and projectors the tabs sit in the header; phones keep the bottom bar. */}
-          <nav aria-label="Main" className="hidden lg:block flex-1">
+          <nav aria-label={t('app.mainNav')} className="hidden lg:block flex-1">
             <ul className="flex items-center justify-center gap-1">
               {tabs.map(({ id, icon: Icon, label }) => {
                 const on = activeTab === id;
@@ -139,21 +140,21 @@ export function AppContent() {
 
       <main className="mx-auto max-w-5xl lg:max-w-6xl px-4 sm:px-6 pt-6 lg:pb-10">
         {profileState === 'loading' && !hasFarm ? (
-          <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-brand" size={28} aria-label="Loading your farm" /></div>
+          <div className="py-24 flex justify-center"><Loader2 className="animate-spin text-brand" size={28} aria-label={t('app.loadingFarm')} /></div>
         ) : (
           <>
             <TabPanel active={activeTab === 'home'}>
-              <ErrorBoundary fallbackTitle="Could not load Today">
+              <ErrorBoundary fallbackTitle={t('app.errToday')}>
                 {hasFarm && <TodayView farmView={farmView!} onAsk={ask} onEditFarm={() => setEditingFarm(true)} onOpen={setActiveTab} />}
               </ErrorBoundary>
             </TabPanel>
             <TabPanel active={activeTab === 'advisor'}>
-              <ErrorBoundary fallbackTitle="Could not load the Advisor">
+              <ErrorBoundary fallbackTitle={t('app.errAdvisor')}>
                 <AdvisorView farmView={farmView} initialQuestion={question} onEditFarm={() => setEditingFarm(true)} />
               </ErrorBoundary>
             </TabPanel>
             <TabPanel active={activeTab === 'priceTrends'}>
-              <ErrorBoundary fallbackTitle="Could not load Prices">
+              <ErrorBoundary fallbackTitle={t('app.errPrices')}>
                 <div className="space-y-8 pb-28 lg:pb-8">
                   <h1 className="pt-2 text-3xl font-semibold text-ink">{t('common.prices', 'Prices')}</h1>
                   <MarketDataView
@@ -174,7 +175,7 @@ export function AppContent() {
               </ErrorBoundary>
             </TabPanel>
             <TabPanel active={activeTab === 'weather'}>
-              <ErrorBoundary fallbackTitle="Could not load Weather">
+              <ErrorBoundary fallbackTitle={t('app.errWeather')}>
                 <div className="pb-28 lg:pb-8">
                   <WeatherStrip
                     lat={farmView?.farm?.lat ?? undefined}
@@ -185,7 +186,7 @@ export function AppContent() {
               </ErrorBoundary>
             </TabPanel>
             <TabPanel active={activeTab === 'profile'}>
-              <ErrorBoundary fallbackTitle="Could not load your farm">
+              <ErrorBoundary fallbackTitle={t('app.errFarm')}>
                 <FarmView farmView={farmView} onEditFarm={() => setEditingFarm(true)} />
               </ErrorBoundary>
             </TabPanel>
@@ -210,7 +211,7 @@ export function AppContent() {
       </Suspense>
       )}
 
-      <nav aria-label="Main" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
+      <nav aria-label={t('app.mainNav')} className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface border-t border-line pb-[env(safe-area-inset-bottom)]">
         <ul className="mx-auto max-w-lg grid grid-cols-5">
           {tabs.map(({ id, icon: Icon, label }) => {
             const on = activeTab === id;

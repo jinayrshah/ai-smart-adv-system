@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowRight, Bug, CloudRain, Droplets, MessageCircle, Pencil, RefreshCw, Snowflake, Thermometer, TrendingDown, TrendingUp } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import type { TFunction } from 'i18next';
 import { HowWeKnow } from '../common/HowWeKnow';
 import { Skeleton } from '../common/Skeleton';
@@ -23,7 +24,7 @@ function useAsync<T>(fn: (() => Promise<T>) | null, deps: unknown[]): Async<T> {
     set((p) => ({ ...p, loading: true, error: null }));
     fn().then(
       (data) => live && set({ data, error: null, loading: false }),
-      (e) => live && set({ data: null, error: e?.message || 'Unavailable right now.', loading: false }),
+      (e) => live && set({ data: null, error: e?.message || i18n.t('today.unavailable'), loading: false }),
     );
     return () => { live = false; };
   }, deps);
@@ -106,7 +107,7 @@ function SeasonLine({ stages, current }: { stages: CropStageNorm[]; current: Agr
           const isNow = s.stage_order === current.stage_order;
           return (
             <li key={s.stage_order} className={`text-sm leading-tight ${isNow ? 'text-ink font-semibold' : 'text-ink-muted'}`}>
-              <span className="sr-only">{isNow ? 'Current stage: ' : ''}</span>{s.stage_name}
+              <span className="sr-only">{isNow ? `${i18n.t('today.currentStage')} ` : ''}</span>{s.stage_name}
             </li>
           );
         })}
@@ -143,16 +144,17 @@ function AlertList({ alerts, onAsk }: { alerts: FarmAlert[]; onAsk: (q?: string)
     <section aria-label={t('today.alerts', 'Alerts')} className="space-y-2">
       {alerts.map((a) => {
         const Icon = alertIcon(a);
+        const p = { ...a.params, date: a.params?.date ? new Date(`${String(a.params.date).slice(0, 10)}T00:00:00`).toLocaleDateString(i18n.language, { weekday: 'short', day: 'numeric', month: 'short' }) : '' };
         return (
           <div key={a.code} role={a.severity === 'danger' ? 'alert' : undefined} className={`rounded-2xl px-4 py-3 sm:px-5 flex gap-3 ${ALERT_TONE[a.severity]}`}>
             <Icon size={22} className="shrink-0 mt-0.5" aria-hidden />
             <div className="min-w-0">
-              <p className="font-semibold">{t(`alert.${a.code}.title`, { ...a.params, defaultValue: a.title })}</p>
-              <p className="mt-0.5 text-ink">{t(`alert.${a.code}.message`, { ...a.params, defaultValue: a.message })}</p>
+              <p className="font-semibold">{t(`alert.${a.code}.title`, { ...p, defaultValue: a.title })}</p>
+              <p className="mt-0.5 text-ink">{t(`alert.${a.code}.message`, { ...p, defaultValue: a.message })}</p>
               <p className="mt-1 text-sm opacity-80 flex flex-wrap gap-x-3">
                 <span>{a.source}</span>
                 {a.kind !== 'price' && (
-                  <button onClick={() => onAsk(t('today.alertQuestion', { alert: t(`alert.${a.code}.title`, { ...a.params, defaultValue: a.title }), defaultValue: '{{alert}}: what should I do on my farm this week?' }))} className="underline underline-offset-4 font-medium">{t('today.askMore', 'Ask what to do')}</button>
+                  <button onClick={() => onAsk(t('today.alertQuestion', { alert: t(`alert.${a.code}.title`, { ...p, defaultValue: a.title }), defaultValue: '{{alert}}: what should I do on my farm this week?' }))} className="underline underline-offset-4 font-medium">{t('today.askMore', 'Ask what to do')}</button>
                 )}
               </p>
             </div>
@@ -283,7 +285,7 @@ export const TodayView: React.FC<Props> = ({ farmView, onAsk, onEditFarm, onOpen
                     [t('know.stage', 'Stage'), `${ir.stage_name} (Kc ${ir.kc})`],
                     [t('know.etc7', 'Crop water use, last 7 days'), mm(ir.etc_7d_mm)],
                     [t('know.rain7', 'Rain, last 7 days'), mm(ir.rain_7d_mm)],
-                    ...(ir.root_zone_depletion_mm != null ? [[t('know.depletion', 'Water used from the root zone'), `${mm(ir.root_zone_depletion_mm)} of ${mm(ir.taw_mm)}`] as [string, React.ReactNode]] : []),
+                    ...(ir.root_zone_depletion_mm != null ? [[t('know.depletion', 'Water used from the root zone'), t('today.xOfY', { x: mm(ir.root_zone_depletion_mm), y: mm(ir.taw_mm) })] as [string, React.ReactNode]] : []),
                     ...(ir.forecast_rain_3d_mm != null ? [[t('know.forecast3', 'Rain forecast, next 3 days'), mm(ir.forecast_rain_3d_mm)] as [string, React.ReactNode]] : []),
                     ...(ir.days_to_stress != null ? [[t('know.stress', 'Days until the crop is stressed'), ir.days_to_stress] as [string, React.ReactNode]] : []),
                     [t('know.confidence', 'Confidence'), t(`know.conf_${ir.confidence}`, ir.confidence)],

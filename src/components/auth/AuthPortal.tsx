@@ -87,7 +87,7 @@ export const AuthPortal: React.FC = () => {
       <section className="px-6 py-10 sm:px-12 flex items-center justify-center">
         <div className="w-full max-w-md">
           <div className="flex items-center justify-between mb-8">
-            <div role="tablist" aria-label="Account" className="inline-flex rounded-full bg-ash p-1">
+            <div role="tablist" aria-label={t('app.account')} className="inline-flex rounded-full bg-ash p-1">
               {(['signin', 'register'] as Mode[]).map((m) => (
                 <button
                   key={m}

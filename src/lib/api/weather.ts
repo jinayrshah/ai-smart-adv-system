@@ -1,3 +1,4 @@
+import i18n from '../../i18n';
 export interface WeatherLocationInfo {
   id: number | null;
   name: string;
@@ -144,7 +145,7 @@ export interface LocationSearchResult {
 export async function searchWeatherLocations(query: string): Promise<LocationSearchResult[]> {
   if (!query || query.trim().length < 2) return [];
   const res = await fetch(`/api/weather/search?query=${encodeURIComponent(query.trim())}`);
-  if (!res.ok) throw new Error('Place search is unavailable right now. Pick your district instead.');
+  if (!res.ok) throw new Error(i18n.t('errors.placeSearch'));
   const data = await res.json();
   return data.results || [];
 }

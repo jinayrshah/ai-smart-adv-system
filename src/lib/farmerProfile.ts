@@ -1,3 +1,4 @@
+import i18n from '../i18n';
 /**
  * The onboarding API returns { profile, farm: { name, grid_key, soil_npk, ... }, crops: [...] }.
  * Earlier UI code read farm.farm_name / farm.agromet_grid_id / farm.shc_n and a singular
@@ -137,7 +138,7 @@ export async function loadFarmerProfile(userId: string): Promise<any | null> {
   const get = async (url: string) => {
     const res = await fetch(url, { headers });
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`Could not load your farm (${res.status}).`);
+    if (!res.ok) throw new Error(i18n.t('errors.farmLoad', { status: res.status }));
     return res.json();
   };
   const profile = await get(`/api/farmer/profile/${encodeURIComponent(userId)}`);

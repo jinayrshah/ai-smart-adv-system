@@ -1,4 +1,6 @@
 import React, { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { cropLabel, stateLabel } from "../../i18n/labels";
 import { fetchMarketSearch, MarketSearchResponse, MarketSearchResult } from "../../services/marketApi";
 import { Search, MapPin, TrendingUp, Clock, Loader2, Star, Globe, GitCompare } from "lucide-react";
 
@@ -39,6 +41,7 @@ interface MandiExploreProps {
 }
 
 export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare }) => {
+  const { t } = useTranslation();
   const [favs, setFavs] = useState<string[]>(readFavs);
   const toggleFav = (k: string) => {
     setFavs((prev) => {
@@ -60,7 +63,7 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
 
   const handleSearch = async () => {
     if (!commodity || !state) {
-      setError("Please select both a crop and a state");
+      setError(t("mkExplore.needBoth"));
       return;
     }
     setLoading(true);
@@ -69,7 +72,7 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
       const data = await fetchMarketSearch(commodity, state, market || undefined);
       setResult(data);
     } catch (err: any) {
-      setError(err.message || "Search failed");
+      setError(err.message || t("mkExplore.failed"));
     } finally {
       setLoading(false);
     }
@@ -84,10 +87,10 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
         </div>
         <div>
           <h2 className="text-2xl font-bold text-brand">
-            Mandi Explorer
+            {t("mkExplore.title")}
           </h2>
           <p className="text-sm text-ink-soft mt-0.5">
-            Search any crop at any market across India — live prices from APMC mandis
+            {t("mkExplore.subtitle")}
           </p>
         </div>
       </div>
@@ -97,7 +100,7 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
         <div className="flex flex-wrap items-end gap-3.5">
           <div className="flex-1 min-w-[180px]">
             <label className="block text-sm font-bold text-ink-soft mb-1.5">
-              Crop / Commodity
+              {t("mkExplore.crop")}
             </label>
             <div className="relative">
               <input
@@ -105,7 +108,7 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
                 list="crop-suggestions"
                 value={commodity}
                 onChange={(e) => setCommodity(e.target.value)}
-                placeholder="Type or select a crop..."
+                placeholder={t("mkExplore.cropPh")}
                 className="w-full bg-ground border border-line rounded-full px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
               />
               <datalist id="crop-suggestions">
@@ -118,29 +121,29 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
 
           <div className="flex-1 min-w-[180px]">
             <label className="block text-sm font-bold text-ink-soft mb-1.5">
-              State
+              {t("mkExplore.state")}
             </label>
             <select
               value={state}
               onChange={(e) => setState(e.target.value)}
               className="w-full bg-ground border border-line rounded-full px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             >
-              <option value="">Select state...</option>
+              <option value="">{t("mkExplore.selectState")}</option>
               {ALL_STATES.map((s) => (
-                <option key={s} value={s}>{s}</option>
+                <option key={s} value={s}>{stateLabel(t, s)}</option>
               ))}
             </select>
           </div>
 
           <div className="flex-1 min-w-[140px]">
             <label className="block text-sm font-bold text-ink-soft mb-1.5">
-              Market (optional)
+              {t("mkExplore.market")}
             </label>
             <input
               type="text"
               value={market}
               onChange={(e) => setMarket(e.target.value)}
-              placeholder="e.g. Vashi, Azadpur"
+              placeholder={t("mkExplore.marketPh")}
               className="w-full bg-ground border border-line rounded-full px-4 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand"
             />
           </div>
@@ -155,7 +158,7 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
             ) : (
               <Search className="w-4 h-4 text-accent" />
             )}
-            <span>Search</span>
+            <span>{t("mkExplore.search")}</span>
           </button>
         </div>
 
@@ -173,7 +176,7 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2.5">
               <h3 className="text-xl font-bold text-brand">
-                {result.commodity} in {result.state}
+                {t("mkExplore.cropIn", { crop: cropLabel(t, result.commodity), state: stateLabel(t, result.state) })}
                 {result.market_filter && ` — ${result.market_filter}`}
               </h3>
               <span
@@ -183,11 +186,11 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
                     : "bg-ground text-ink-soft border-line"
                 }`}
               >
-                {result.tier === "advisory" ? "Advisory Crop" : "Explore"}
+                {result.tier === "advisory" ? t("mkExplore.tierAdvisory") : t("mkExplore.tierExplore")}
               </span>
             </div>
             <div className="text-sm text-ink-soft">
-              {result.total_records} records available
+              {t("mkExplore.records", { count: result.total_records })}
             </div>
           </div>
 
@@ -196,10 +199,10 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
             <div className="bg-white border border-dashed border-line rounded-2xl p-10 text-center">
               <MapPin className="w-8 h-8 text-ink-muted mx-auto mb-3" />
               <p className="text-sm font-medium text-ink">
-                No price reports found for this search
+                {t("mkExplore.none")}
               </p>
               <p className="text-sm text-ink-soft mt-1">
-                This may mean no APMC has filed a report yet today, or the commodity name doesn't match data.gov.in's listing.
+                {t("mkExplore.noneWhy")}
               </p>
             </div>
           ) : (
@@ -230,10 +233,7 @@ export const MandiExplore: React.FC<MandiExploreProps> = ({ onSelect, onCompare 
           {/* Tier B disclaimer */}
           {result.tier === "explore" && (
             <div className="text-sm leading-relaxed text-ink-soft mt-4 border-t border-line pt-3">
-              <strong>Explore tier:</strong> Shows today's price as reported to APMCs. 
-              For the 6 deep-advisory crops ({DEEP_CROPS.join(", ")}), open a market card to see its
-              30/90/180-day trend above.
-              Prices are indicative and sourced from data.gov.in (Agmarknet).
+              <strong>{t("mkExplore.tierExplore")}:</strong> {t("mkExplore.exploreNote", { crops: DEEP_CROPS.map((c) => cropLabel(t, c)).join(", ") })}
             </div>
           )}
         </div>
@@ -260,6 +260,7 @@ const MarketCard: React.FC<{
   onCompare?: () => void;
   index?: number;
 }> = ({ market: m, tier, isFavorite, onToggleFavorite, onOpen, onCompare, index = 0 }) => {
+  const { t } = useTranslation();
   const tintClass = PASTEL_TINTS[index % PASTEL_TINTS.length];
 
   return (
@@ -276,13 +277,13 @@ const MarketCard: React.FC<{
           onOpen();
         }
       }}
-      title={onOpen ? "Open this market's price trend" : undefined}
+      title={onOpen ? t("mkExplore.open") : undefined}
     >
       <div className="flex items-start justify-between mb-3">
         <div>
           <div className="flex items-center gap-1.5 text-sm text-ink-soft mb-1">
             <MapPin className="w-3 h-3 text-brand" />
-            <span>{m.district || m.state}</span>
+            <span>{m.district || stateLabel(t, m.state)}</span>
           </div>
           <h4 className="font-bold text-lg text-brand group-hover:text-brand-dark transition-colors">
             {m.market}
@@ -295,8 +296,8 @@ const MarketCard: React.FC<{
             onToggleFavorite();
           }}
           aria-pressed={isFavorite}
-          aria-label={isFavorite ? "Remove from favourites" : "Add to favourites"}
-          title={isFavorite ? "Remove from favourites" : "Add to favourites"}
+          aria-label={isFavorite ? t("mkExplore.unfav") : t("mkExplore.fav")}
+          title={isFavorite ? t("mkExplore.unfav") : t("mkExplore.fav")}
           className="p-1.5 -m-1 rounded-full hover:bg-ground transition-colors cursor-pointer"
         >
           <Star className={`w-4 h-4 ${isFavorite ? "text-amber-500 fill-amber-500" : "text-line-strong"}`} />
@@ -309,16 +310,16 @@ const MarketCard: React.FC<{
             <span className="text-2xl font-bold text-brand">
               ₹{Number(m.latest_modal).toLocaleString("en-IN")}
             </span>
-            <span className="text-sm text-ink-soft">/qtl</span>
+            <span className="text-sm text-ink-soft">{t("mkCompare.perQtl")}</span>
             <span className="text-sm font-bold text-accent bg-brand px-2.5 py-0.5 rounded-full">
-              ₹{(Number(m.latest_modal) / 100).toFixed(1)} / kg
+              ₹{(Number(m.latest_modal) / 100).toFixed(1)} {t("mkHeader.perKg")}
             </span>
           </div>
 
           {m.latest_min !== null && m.latest_max !== null && (
             <div className="flex items-center gap-1.5 text-sm text-ink-soft">
               <TrendingUp className="w-3.5 h-3.5 text-brand" />
-              <span>Band: ₹{Number(m.latest_min).toLocaleString("en-IN")} – ₹{Number(m.latest_max).toLocaleString("en-IN")}</span>
+              <span>{t("mkExplore.band", { min: Number(m.latest_min).toLocaleString("en-IN"), max: Number(m.latest_max).toLocaleString("en-IN") })}</span>
             </div>
           )}
 
@@ -332,13 +333,13 @@ const MarketCard: React.FC<{
         </div>
       ) : (
         <div className="text-sm text-ink-muted py-2">
-          No price data available
+          {t("mkExplore.noData")}
         </div>
       )}
 
       {m.records_available > 1 && (
         <div className="mt-2 text-sm text-ink-muted">
-          {m.records_available} recent report{m.records_available === 1 ? "" : "s"} on file{tier === "advisory" ? " • tracked" : ""}
+          {t("mkExplore.onFile", { count: m.records_available })}{tier === "advisory" ? ` • ${t("mkExplore.tracked")}` : ""}
         </div>
       )}
 
@@ -353,7 +354,7 @@ const MarketCard: React.FC<{
           className="mt-3 w-full flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-line hover:border-brand hover:bg-tint text-brand text-sm font-semibold transition-all cursor-pointer"
         >
           <GitCompare className="w-3 h-3 text-brand" />
-          Add to Compare
+          {t("mkExplore.compare")}
         </button>
       )}
     </div>
