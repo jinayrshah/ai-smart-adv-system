@@ -22,6 +22,8 @@ from app.data.farmer.repository import FarmerRepository
 from app.data.locations.grid import snap_to_grid
 from app.data.weather.repository import WeatherRepository
 from app.data.weather.service import WeatherService
+from app.data.mandi.repository import MandiRepository
+from app.domain.advisory.alerts import build_alerts
 from app.domain.advisory.climate_suitability_engine import check_climate_suitability
 from app.domain.advisory.context import UnsupportedCropError, assemble_advisory_context
 from app.domain.advisory.disease_detector import get_disease_detector
@@ -382,7 +384,16 @@ def get_farm_diagnostic(
         soil_flags = []
         climate_res = None
 
+    try:
+        price_rows = MandiRepository().get_latest_prices(commodity=crop_name, state=getattr(farm, "state", None) or None, limit=300)
+    except Exception as exc:
+        logger.info(f"Prices unavailable for alerts: {exc}")
+        price_rows = []
+    alerts = build_alerts(w_sum.days, crop_name, stage_res.stage_name, today,
+                          price_rows=price_rows, district=getattr(farm, "district", None))
+
     return AgronomyDiagnosticResponse(
+        alerts=alerts,
         crop=crop_name,
         farm_id=str(farm.id),
         farm_name=farm.name,
