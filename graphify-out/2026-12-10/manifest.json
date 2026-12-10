@@ -47,12 +47,6 @@
     "ast_hash": "1981723ef981fb485a321bb7f0708e5b",
     "semantic_hash": "1981723ef981fb485a321bb7f0708e5b"
   },
-  "backend/app/api/routes/advisory.py": {
-    "mtime": 1796901771.1872587,
-    "seen": 1796901914.1419535,
-    "ast_hash": "ecaf838ef15f8953e4404feeeb908b25",
-    "semantic_hash": ""
-  },
   "backend/app/api/routes/context.py": {
     "mtime": 1794853347.4114323,
     "seen": 1796888825.359842,
@@ -96,15 +90,15 @@
     "semantic_hash": ""
   },
   "backend/app/core/config.py": {
-    "mtime": 1796847632.4116704,
-    "seen": 1796888825.359866,
-    "ast_hash": "b15d98310ec3b96b9b600c64998419d6",
+    "mtime": 1796902158.5367558,
+    "seen": 1796902374.579151,
+    "ast_hash": "9328d8c554d74dfd6e5dfd78daaeed25",
     "semantic_hash": ""
   },
   "backend/app/core/gemini.py": {
-    "mtime": 1794853347.41183,
-    "seen": 1796888825.3598692,
-    "ast_hash": "d95f654b43e98703efa6069962cd67de",
+    "mtime": 1796902158.5151045,
+    "seen": 1796902374.5791523,
+    "ast_hash": "4b3faf047ee4dc029e720e8498aeba62",
     "semantic_hash": ""
   },
   "backend/app/core/http.py": {
@@ -222,10 +216,10 @@
     "semantic_hash": "bc0908a0e46395176f47b44893740f83"
   },
   "backend/app/data/mandi/insight.py": {
-    "mtime": 1794853347.4270258,
-    "seen": 1796888825.3599453,
-    "ast_hash": "1f847144460bf672b5b8706f7c2a508e",
-    "semantic_hash": "1f847144460bf672b5b8706f7c2a508e"
+    "mtime": 1796902158.5291646,
+    "seen": 1796902374.5796356,
+    "ast_hash": "e649188e9c7ad6f0971c4996de6b57d9",
+    "semantic_hash": ""
   },
   "backend/app/data/mandi/reconcile.py": {
     "mtime": 1794853347.4270258,
@@ -396,21 +390,21 @@
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/disease_detector.py": {
-    "mtime": 1795797219.6327126,
-    "seen": 1796888825.360029,
-    "ast_hash": "1652e0ee8718dd9dd35e04d44b6e64c5",
+    "mtime": 1796902326.8615336,
+    "seen": 1796902374.5803883,
+    "ast_hash": "805295073e8af47c133f0ac4e03b449c",
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/embeddings.py": {
-    "mtime": 1794853347.4283824,
-    "seen": 1796888825.3600323,
-    "ast_hash": "f43495bcb1fff68390ed795b55cad5db",
-    "semantic_hash": "f43495bcb1fff68390ed795b55cad5db"
+    "mtime": 1796902158.5294917,
+    "seen": 1796902374.5803897,
+    "ast_hash": "f0c54455206a7ad35ff1ea2a3dff540e",
+    "semantic_hash": ""
   },
   "backend/app/domain/advisory/generator.py": {
-    "mtime": 1796847609.1538587,
-    "seen": 1796888825.3600347,
-    "ast_hash": "b15fe455bf4d257ce79c585c457fbc2c",
+    "mtime": 1796902158.5303164,
+    "seen": 1796902374.580391,
+    "ast_hash": "2a2dfb6a42d084e1142f9fb72c83bef8",
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/growth_stage_engine.py": {
@@ -438,10 +432,10 @@
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/schemes.py": {
-    "mtime": 1794853347.4283824,
-    "seen": 1796888825.3600473,
-    "ast_hash": "eb2be2ad1c685cf67d0a0734d715c794",
-    "semantic_hash": "eb2be2ad1c685cf67d0a0734d715c794"
+    "mtime": 1796902158.529966,
+    "seen": 1796902374.580477,
+    "ast_hash": "a6258712c543b2052d069bd92f193d8d",
+    "semantic_hash": ""
   },
   "backend/app/domain/advisory/soil_suitability_engine.py": {
     "mtime": 1796902000.2368925,
@@ -450,9 +444,9 @@
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/translation.py": {
-    "mtime": 1796818588.1590366,
-    "seen": 1796888825.3600533,
-    "ast_hash": "a492d39d41758d8d110e14e22bb04327",
+    "mtime": 1796902158.5301485,
+    "seen": 1796902374.5804994,
+    "ast_hash": "3eb599ffd5db0d1a5ca1cd86773ea7a9",
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/water_requirement_engine.py": {
@@ -684,9 +678,9 @@
     "semantic_hash": "4112497777d37bf556c0d98425e5d2b1"
   },
   "backend/tests/test_accuracy_upgrades.py": {
-    "mtime": 1796902010.5153053,
-    "seen": 1796902118.008713,
-    "ast_hash": "5dbcf563ea1c8ee6c149c1b28459962f",
+    "mtime": 1796902158.5311012,
+    "seen": 1796902374.5814705,
+    "ast_hash": "4abeab6c170cefee915ccabf9a83df82",
     "semantic_hash": ""
   },
   "backend/tests/test_advisory_ask.py": {
@@ -744,9 +738,9 @@
     "semantic_hash": "1f601068f0f735b07bb5e909e3b8b6e3"
   },
   "backend/tests/test_disease_detector.py": {
-    "mtime": 1795797219.6327126,
-    "seen": 1796888825.360196,
-    "ast_hash": "bd742f9098aaeeb662cf1bd85d841509",
+    "mtime": 1796902339.9961405,
+    "seen": 1796902374.5818045,
+    "ast_hash": "b573c002051b228b7b4d509255f34da7",
     "semantic_hash": ""
   },
   "backend/tests/test_farmer_auth.py": {
@@ -1338,9 +1332,9 @@
     "semantic_hash": "0f9cc7a16595f4e504228b821521158b"
   },
   "src/components/advisor/AdvisorView.tsx": {
-    "mtime": 1796899004.9551346,
-    "seen": 1796899019.522867,
-    "ast_hash": "7e085e7b865a21018ceb4e287dc33d38",
+    "mtime": 1796902355.5581512,
+    "seen": 1796902374.5823507,
+    "ast_hash": "0c5105e355b63273cb39f497aebd5350",
     "semantic_hash": ""
   },
   "src/components/farmer/FarmView.tsx": {
@@ -1374,9 +1368,9 @@
     "semantic_hash": ""
   },
   "backend/tests/test_groq_provider.py": {
-    "mtime": 1794853347.4303322,
-    "seen": 1796888825.3602073,
-    "ast_hash": "da032f75c37a83fedf41e1d77dadddf5",
+    "mtime": 1796902158.5308096,
+    "seen": 1796902374.581918,
+    "ast_hash": "668fea65c3fcf4d5d6b2f12b1a4a6265",
     "semantic_hash": ""
   },
   ".github/workflows/ingest-agromet.yml": {
@@ -1452,9 +1446,9 @@
     "semantic_hash": ""
   },
   "backend/jobs/check_ai.py": {
-    "mtime": 1794853347.4294555,
-    "seen": 1796888825.3601005,
-    "ast_hash": "55e1f21eadb2e8b707b62f3c583bf600",
+    "mtime": 1796902158.5306885,
+    "seen": 1796902374.5808537,
+    "ast_hash": "e1a9b65717e91e28c24e2fa7d75e9bd9",
     "semantic_hash": ""
   },
   "backend/tests/test_advisor_history.py": {
@@ -1653,6 +1647,66 @@
     "mtime": 1796902078.164753,
     "seen": 1796902118.008518,
     "ast_hash": "71f6242559880637b87eea735f6e74b5",
+    "semantic_hash": ""
+  },
+  "backend/app/api/routes/advisory/__init__.py": {
+    "mtime": 1796902239.53649,
+    "seen": 1796902374.5789824,
+    "ast_hash": "898df8bda59dfa2b969daf1526d70af8",
+    "semantic_hash": ""
+  },
+  "backend/app/api/routes/advisory/agronomy.py": {
+    "mtime": 1796902239.6807587,
+    "seen": 1796902374.5789843,
+    "ast_hash": "d9f273b710fdf75f1290bb1155269625",
+    "semantic_hash": ""
+  },
+  "backend/app/api/routes/advisory/ask.py": {
+    "mtime": 1796902262.7423778,
+    "seen": 1796902374.5789857,
+    "ast_hash": "69bd6b02bd1031c18bba6d5a5c137763",
+    "semantic_hash": ""
+  },
+  "backend/app/api/routes/advisory/deps.py": {
+    "mtime": 1796902246.0343256,
+    "seen": 1796902374.5789871,
+    "ast_hash": "d6f0255e85423d5d99c79eeee41b6490",
+    "semantic_hash": ""
+  },
+  "backend/app/api/routes/advisory/disease.py": {
+    "mtime": 1796902239.6807587,
+    "seen": 1796902374.578988,
+    "ast_hash": "0aefc178081d2109b50f7d99103c88b9",
+    "semantic_hash": ""
+  },
+  "backend/app/api/routes/advisory/schemes.py": {
+    "mtime": 1796902239.6807587,
+    "seen": 1796902374.578989,
+    "ast_hash": "7491ee65889e1ab0e098632aeb7b93e5",
+    "semantic_hash": ""
+  },
+  "backend/app/api/routes/advisory/voice.py": {
+    "mtime": 1796902239.6847587,
+    "seen": 1796902374.5789912,
+    "ast_hash": "43701fd815a53e73c97088f658cfb440",
+    "semantic_hash": ""
+  },
+  "backend/app/core/llm.py": {
+    "mtime": 1796902158.5305133,
+    "seen": 1796902374.5791733,
+    "ast_hash": "44a64bec1f8b1c152c3625bde16a4e6a",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_advisory_di.py": {
+    "mtime": 1796902271.266724,
+    "seen": 1796902374.581511,
+    "ast_hash": "ab9648b8eaf8946b945e8f57bbe98d21",
+    "semantic_hash": ""
+  },
+  "backend/tests/test_llm_providers.py": {
+    "mtime": 1796902181.761539,
+    "seen": 1796902374.58194,
+    "ast_hash": "d7c517dec0d5131ea7a1cbdc8e127f92",
     "semantic_hash": ""
   },
   "package-lock.json": {
