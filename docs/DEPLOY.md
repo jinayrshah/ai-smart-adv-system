@@ -57,6 +57,14 @@ Then redeploy: **Deployments → … → Redeploy**. Set **Settings → Git → 
 
 In the repo, under **Settings → Secrets and variables → Actions**, add `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `DATA_GOV_IN_KEY`, `OPENWEATHER_API_KEY` and `GEMINI_API_KEY`. Then go to the **Actions** tab and run `ingest-mandi`, `ingest-weather` and `ingest-agromet` once by hand, so there is data before the first scheduled run.
 
+**Mandi prices need an Indian network.** data.gov.in refuses connections from GitHub's runners (it appears to block networks outside India; Render in Singapore got no fresh prices either), so the scheduled `ingest-mandi` job cannot fetch prices (it now fails with a clear message instead of reporting 0 rows as success). Until it runs from India, refresh prices from a computer in India with the repo's `.env`:
+
+```bash
+PYTHONPATH=backend backend/.venv/bin/python -m jobs.ingest_mandi_daily
+```
+
+data.gov.in only serves recent days, so run it daily (for example from a scheduled task on that computer), or load an Agmarknet export with `jobs.load_ceda_csv` to fill a gap.
+
 ## 5. Smoke test
 
 1. Open the Vercel URL, create an account, and set up a farm.

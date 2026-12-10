@@ -540,10 +540,10 @@
     "semantic_hash": ""
   },
   "backend/jobs/ingest_mandi_daily.py": {
-    "mtime": 1794853347.4294555,
-    "seen": 1796888825.3601122,
-    "ast_hash": "6c8b25522124dfb0447b9bf74f93198b",
-    "semantic_hash": "6c8b25522124dfb0447b9bf74f93198b"
+    "mtime": 1796906734.9034235,
+    "seen": 1796906759.2431543,
+    "ast_hash": "8bec8c49138d5bf425651b4264feafe1",
+    "semantic_hash": ""
   },
   "backend/jobs/ingest_weather.py": {
     "mtime": 1795797219.6327126,
@@ -1206,9 +1206,9 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1796905678.86428,
-    "seen": 1796906460.6881628,
-    "ast_hash": "c6aee6193e58614b89e3260ba6abb3cf",
+    "mtime": 1796906728.9077723,
+    "seen": 1796906759.2464528,
+    "ast_hash": "e271c7a12fbbb4652b5f0966753f8f7e",
     "semantic_hash": ""
   },
   "backend/requirements.txt": {
@@ -1464,9 +1464,9 @@
     "semantic_hash": ""
   },
   "docs/DEPLOY.md": {
-    "mtime": 1796848849.2534287,
-    "seen": 1796888825.3604214,
-    "ast_hash": "d35bf4b7b4e2f62df7d10f71f0769df8",
+    "mtime": 1796906734.898166,
+    "seen": 1796906759.2464905,
+    "ast_hash": "bb9b5a83352b3f8fe2a6bc14ab1470a9",
     "semantic_hash": ""
   },
   "docs/EVALS.md": {
@@ -1644,9 +1644,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/screenshots.yml": {
-    "mtime": 1796905805.0948617,
-    "seen": 1796906460.6832876,
-    "ast_hash": "0eae9f010b1c8ea6e823107fd758763b",
+    "mtime": 1796906755.455232,
+    "seen": 1796906759.2393556,
+    "ast_hash": "161189ce696aed165d04b556b0e499e6",
     "semantic_hash": ""
   },
   "backend/knowledge/wheat_soybean_tomato_maize.yaml": {

@@ -1,9 +1,7 @@
 name: screenshots
+# Run from the Actions tab on a branch: it screenshots the live app and commits docs/screenshots/ to that branch.
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-zuj1p9]
-    paths: [scripts/take-screenshots.mjs, .github/workflows/screenshots.yml]
 permissions:
   contents: write
 jobs:

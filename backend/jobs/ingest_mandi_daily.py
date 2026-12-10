@@ -31,6 +31,7 @@ async def run_ingestion() -> int:
     rows_upserted = 0
     rows_flagged = 0
     status = "ok"
+    fetch_failures = 0
 
     try:
         # Phase 1: Fetch tracked scope (Tier A advisory crops)
@@ -60,6 +61,7 @@ async def run_ingestion() -> int:
                         )
                         watch_records.extend(pair_records)
                     except Exception as exc:
+                        fetch_failures += 1
                         logger.warning(f"Watch pair fetch failed for {pair_key}: {exc}")
 
             if watch_records:
@@ -89,6 +91,12 @@ async def run_ingestion() -> int:
         unmapped_report = canonicalizer.get_unmapped_report()
         circuit_broken = getattr(source, "circuit_broken", False)
         status = "partial" if circuit_broken else "ok"
+        # Nothing fetched and requests failing means data.gov.in was unreachable, not a quiet
+        # day. It refuses connections from GitHub runners (likely all networks outside India), so
+        # fail loudly instead of reporting success with 0 rows.
+        unreachable = rows_in == 0 and (circuit_broken or fetch_failures > 0)
+        if unreachable:
+            status = "failed"
         notes = {
             "unmapped_report": unmapped_report,
             "duration_s": round(time.time() - start_time, 2),
@@ -110,8 +118,14 @@ async def run_ingestion() -> int:
 
         logger.info(
             f"Mandi ingestion completed in {notes['duration_s']}s. Upserted: {rows_upserted}",
-            extra={"job": "ingest_mandi_daily", "status": "ok", "rows": rows_upserted, "duration_ms": int(notes["duration_s"] * 1000)},
+            extra={"job": "ingest_mandi_daily", "status": status, "rows": rows_upserted, "duration_ms": int(notes["duration_s"] * 1000)},
         )
+        if unreachable:
+            logger.error(
+                "data.gov.in could not be reached, so no prices were added. It appears to block networks outside "
+                "India: run `python -m jobs.ingest_mandi_daily` from an Indian connection (see docs/DEPLOY.md)."
+            )
+            return 1
         return 0
 
     except Exception as exc:
