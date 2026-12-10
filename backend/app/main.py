@@ -92,6 +92,32 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/health/db")
+def health_db():
+    """Can this server read and write farm data? Says why not, without exposing secrets."""
+    import uuid as _uuid
+
+    if not (settings.SUPABASE_URL and settings.SUPABASE_SERVICE_ROLE_KEY):
+        return JSONResponse(status_code=503, content={"status": "error", "reason": "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY is not set on Render"})
+    key = settings.SUPABASE_SERVICE_ROLE_KEY
+    if any(not (32 <= ord(ch) < 127) for ch in key + settings.SUPABASE_URL):
+        return JSONResponse(status_code=503, content={"status": "error", "reason": "SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY on Render contains hidden or masked characters (like •); paste the real value"})
+    try:
+        from app.data.mandi.repository import get_supabase_client
+
+        client = get_supabase_client()
+        probe = str(_uuid.uuid4())
+        client.table("farmer_profile").upsert({"id": probe, "full_name": "health probe"}).execute()
+        client.table("farmer_profile").delete().eq("id", probe).execute()
+        return {"status": "ok"}
+    except Exception as exc:
+        msg = str(exc)
+        reason = ("key is not the service_role key (row-level security blocked the write)" if "row-level security" in msg or "42501" in msg
+                  else "key rejected (wrong project or not the service_role key)" if "401" in msg or "Invalid API key" in msg or "JWT" in msg
+                  else f"{type(exc).__name__}: {msg[:200]}")
+        return JSONResponse(status_code=503, content={"status": "error", "reason": reason})
+
+
 @app.get("/health/ready")
 def ready():
     """What is configured, without making network or paid calls."""
