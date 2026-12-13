@@ -9,6 +9,7 @@ https://rest.isric.org/soilgrids/v2.0/docs
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any
 
 import httpx
@@ -20,6 +21,8 @@ logger = logging.getLogger(__name__)
 URL = "https://rest.isric.org/soilgrids/v2.0/properties/query"
 SOURCE = "ISRIC SoilGrids v2.0 (250 m modelled estimate, 0-15 cm)"
 _cache: dict[str, dict[str, Any]] = {}  # shortcut: per-process cache, fine because soil maps are static
+_failed: dict[str, float] = {}  # grid key -> time of last failure; skip SoilGrids for a while instead of waiting again
+RETRY_AFTER_S = 15 * 60
 
 
 def usda_texture(sand: float, silt: float, clay: float) -> str:
@@ -79,16 +82,21 @@ def soil_estimate(lat: float, lon: float) -> dict[str, Any] | None:
     key = snap_to_grid(lat, lon, resolution=0.01).grid_key
     if key in _cache:
         return _cache[key]
+    if time.monotonic() - _failed.get(key, -RETRY_AFTER_S) < RETRY_AFTER_S:
+        return None
     params = [("lon", lon), ("lat", lat), ("value", "mean"), ("depth", "0-5cm"), ("depth", "5-15cm"),
               *[("property", p) for p in ("phh2o", "clay", "sand", "silt", "soc")]]
     try:
-        with httpx.Client(timeout=20.0) as client:
+        with httpx.Client(timeout=8.0) as client:
             r = client.get(URL, params=params)
         r.raise_for_status()
         result = parse(r.json())
     except Exception as exc:
         logger.warning(f"SoilGrids unavailable for {lat},{lon}: {exc}")
+        _failed[key] = time.monotonic()
         return None
     if result:
         _cache[key] = result
+    else:
+        _failed[key] = time.monotonic()
     return result

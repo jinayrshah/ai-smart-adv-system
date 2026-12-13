@@ -1290,9 +1290,9 @@
     "semantic_hash": ""
   },
   "backend/app/domain/advisory/crop_suitability.py": {
-    "mtime": 1794853347.4283824,
-    "seen": 1796888825.3600261,
-    "ast_hash": "797f261cc7ff9d5a3cb3fccf49bd7068",
+    "mtime": 1797192454.9654489,
+    "seen": 1797192471.269235,
+    "ast_hash": "a814971cb9a3476cab30ef3c786ba65f",
     "semantic_hash": ""
   },
   "backend/tests/test_crop_suitability.py": {
@@ -1320,9 +1320,9 @@
     "semantic_hash": ""
   },
   "backend/app/data/soil/soilgrids.py": {
-    "mtime": 1794853347.4278958,
-    "seen": 1796888825.3599844,
-    "ast_hash": "9b0f800a64bd51ef7297dfbc596e4d36",
+    "mtime": 1797192454.9654489,
+    "seen": 1797192471.2688174,
+    "ast_hash": "966b43f03bbb227f422c43e3e8bb796e",
     "semantic_hash": ""
   },
   "backend/jobs/ingest_imd_agromet.py": {
@@ -1590,9 +1590,9 @@
     "semantic_hash": ""
   },
   "backend/app/api/routes/advisory/agronomy.py": {
-    "mtime": 1796902239.6807587,
-    "seen": 1796902374.5789843,
-    "ast_hash": "d9f273b710fdf75f1290bb1155269625",
+    "mtime": 1797192454.9654489,
+    "seen": 1797192471.267559,
+    "ast_hash": "2775d23bd9ef5c71c47a19484cc2cdcf",
     "semantic_hash": ""
   },
   "backend/app/api/routes/advisory/ask.py": {

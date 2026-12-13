@@ -1,5 +1,6 @@
 """Agronomy engines: crops, growth stage, water, soil, climate, crop fit and the farm diagnostic."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 import logging
 import re
@@ -160,8 +161,12 @@ def crop_suitability(
     from app.data.soil.soilgrids import soil_estimate
     from app.domain.advisory.crop_suitability import assess, load_normals
 
-    normals, period = load_normals(lat, lon)
-    est = soil_estimate(lat, lon) if soil_ph is None else None
+    # Climate normals and the soil map are separate slow services: fetch them at the same time.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        normals_job = pool.submit(load_normals, lat, lon)
+        soil_job = pool.submit(soil_estimate, lat, lon) if soil_ph is None else None
+        normals, period = normals_job.result()
+        est = soil_job.result() if soil_job else None
     ph_source = None
     if est and est.get("ph") is not None:
         soil_ph, ph_source = est["ph"], est["source"]

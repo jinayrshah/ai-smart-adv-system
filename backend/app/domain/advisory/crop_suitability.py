@@ -10,6 +10,7 @@ a check without data is reported as "unknown", never guessed.
 from __future__ import annotations
 
 import logging
+import time
 from typing import Any, Literal
 
 from app.data.advisory.reference_repo import get_agronomy_repo
@@ -115,21 +116,33 @@ def assess(
     return rows
 
 
+_normals_cache: dict[str, tuple[list[dict[str, Any]], str | None]] = {}
+_normals_failed: dict[str, float] = {}
+NORMALS_RETRY_AFTER_S = 10 * 60
+
+
 def load_normals(lat: float, lon: float) -> tuple[list[dict[str, Any]], str | None]:
     """Normals for the farm's grid; fetched once from ERA5-Land when the grid has none."""
     from app.data.weather.repository import WeatherRepository
     from app.data.weather.providers.open_meteo import OpenMeteoClient
 
     grid_key = snap_to_grid(lat, lon).grid_key
+    if grid_key in _normals_cache:  # normals are 10-year averages: safe to keep for the life of the process
+        return _normals_cache[grid_key]
+    if time.monotonic() - _normals_failed.get(grid_key, -NORMALS_RETRY_AFTER_S) < NORMALS_RETRY_AFTER_S:
+        return [], None
     repo = WeatherRepository()
     normals = repo.get_normals(grid_key)
     if len(normals) >= 12:
-        return normals, normals[0].get("period")
+        _normals_cache[grid_key] = (normals, normals[0].get("period"))
+        return _normals_cache[grid_key]
     try:
-        normals = OpenMeteoClient(timeout=35.0).fetch_normals(lat=lat, lon=lon, grid_key=grid_key, start_year=2015, end_year=2024)
+        normals = OpenMeteoClient(timeout=20.0).fetch_normals(lat=lat, lon=lon, grid_key=grid_key, start_year=2015, end_year=2024)
         if normals:
             repo.upsert_normals(normals)
-            return normals, normals[0].get("period")
+            _normals_cache[grid_key] = (normals, normals[0].get("period"))
+            return _normals_cache[grid_key]
     except Exception as exc:
         logger.warning(f"Climate normals unavailable for {grid_key}: {exc}")
+    _normals_failed[grid_key] = time.monotonic()
     return [], None
