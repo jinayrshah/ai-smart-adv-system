@@ -1,7 +1,9 @@
 name: probe-speed
 # Temporary: times the live app's first and second calls to each feature.
 on:
-  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-zuj1p9]
+    paths: [.github/workflows/probe-speed.yml]
 jobs:
   probe:
     runs-on: ubuntu-latest
